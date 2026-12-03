@@ -58,6 +58,16 @@ def test_blocked_attempts_are_logged(tmp_path):
     events = [l for l in g.log.read_text().splitlines() if '"blocked"' in l]
     assert len(events) == 2
 
+def test_list_shows_status_and_blocks_double_send(tmp_path):
+    g, s = mk(tmp_path); did = s["draft_id"]
+    assert g.list()[0]["status"] == "pending"
+    g.approve(did, "h", f"APPROVE {s['hash']}", stdin=Human())
+    assert g.list()[0]["status"] == "approved"
+    g.send(did)
+    assert g.list()[0]["status"] == "sent" and g.list()[0]["message_id"] == "msg_8841"
+    with pytest.raises(Blocked): g.send(did)                       # no second send
+    with pytest.raises(Blocked): g.edit(did, body="x")             # no edit after send
+
 def test_approve_then_send(tmp_path):
     g, s = mk(tmp_path); g.approve(s["draft_id"], "h", f"APPROVE {s['hash']}", stdin=Human())
     assert g.send(s["draft_id"])["status"] == "sent"

@@ -45,6 +45,7 @@ tr.hl td{background:#fff3c4}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 button.b{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;cursor:pointer;border-radius:2px}
 button.b.main{background:var(--ink);color:#fff}button.b.send{background:var(--ok);border-color:var(--ok);color:#fff}
+a.b{text-decoration:none;display:inline-block}a.b[hidden]{display:none}
 button.b:disabled{opacity:.35;cursor:not-allowed}
 .read{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}.read input{width:17px;height:17px}
 .state{margin:14px 0 0;padding-left:12px;border-left:4px solid var(--rule);font-size:14px;min-height:22px}
@@ -60,13 +61,12 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
 <div class="legend" id="legend"></div><p class="tip" id="tip">Each block is one invoice line. Wider means more money. Select a block to find it in the list.</p>
 <div class="cols"><section id="lists"></section>
 <aside class="letter" aria-label="Email to the subcontractor">
- <h2>Email to Corridor Line</h2><p class="to">To ap@corridorline.example. Nothing is sent until you approve it.</p>
+ <h2>Email to Corridor Line</h2><p class="to">To ap@corridorline.example. It goes to an approver first. Nothing is sent from this page.</p>
  <input class="subj" id="subj" aria-label="Subject" disabled><textarea id="body" aria-label="Email body" disabled></textarea>
  <div class="acts"><button class="b main" id="mk">Write draft</button><button class="b" id="sv" disabled>Save changes</button></div>
- <label class="read"><input type="checkbox" id="read" disabled> I have read this email</label>
- <div class="acts"><button class="b" id="ap" disabled>Approve</button><button class="b send" id="send" disabled>Send email</button></div>
  <p class="state" id="state">Press Write draft to prepare the email.</p>
- <p class="fine">The AI only writes drafts. Your approval covers this exact text, so any edit needs a new approval.</p>
+ <p class="acts"><a class="b link" id="go" href="approve.html" target="_blank" rel="noopener" hidden>Open the approval page</a></p>
+ <p class="fine">The AI only writes drafts. Someone else approves them on a separate page, and the approval covers this exact text, so any edit needs a new approval.</p>
  <ul class="trail" id="log"></ul></aside></div></div>
 <script>
 const $=id=>document.getElementById(id),A=window.API_BASE,T=window.ACCESS_TOKEN||"";
@@ -76,7 +76,7 @@ const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:
 const GROUPS=[["not_complete","Billed, but Sitetracker does not show the work as done","Ask for a corrected invoice or proof the work was finished."],
  ["verify_status","Sitetracker disagrees with itself","These jobs say In Progress but carry a completion date. Ask the field team before asking the vendor."],
  ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."]];
-let D=null;
+let D=null,last="";
 const state=(t,c="")=>{$("state").textContent=t;$("state").className="state "+c};
 async function boot(){
  const r=await api("/api/analysis"),s=r.summary,tot=+r.checks.stated_total;
@@ -100,13 +100,17 @@ async function boot(){
 function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
  document.querySelectorAll(`[data-ref="${ref}"]`).forEach(e=>e.classList.add("hl"));
  const row=document.querySelector(`tr[data-ref="${ref}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
-async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
-function setDraft(x){D=x;$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv","read"])$(i).disabled=false;$("read").checked=false;$("ap").disabled=true;$("send").disabled=true}
+async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected",blocked:"Blocked"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
+function setDraft(x){D=x;$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv"])$(i).disabled=false;$("go").hidden=false;last=""}
 const fail=e=>state(e.reason||e.error||"Request failed. Check that the API is running.","bad");
-$("mk").onclick=async()=>{try{setDraft(await api("/api/draft",{}));state(`Draft ready (${D.hash}). Read it, then approve.`);refreshLog()}catch(e){fail(e)}};
-$("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value}));state(`Changes saved (${D.hash}). Earlier approval no longer applies.`);refreshLog()}catch(e){fail(e)}};
-$("read").onchange=()=>$("ap").disabled=!$("read").checked;
-$("ap").onclick=async()=>{try{await api("/api/approve",{draft_id:D.draft_id,hash:D.hash});$("send").disabled=false;state(`Approved (${D.hash}). You can send it now.`,"ok");refreshLog()}catch(e){fail(e)}};
-$("send").onclick=async()=>{try{const r=await api("/api/send",{draft_id:D.draft_id});$("send").disabled=true;$("ap").disabled=true;state(`Sent. Message ${r.message_id}. This is a test stub, so no real email left.`,"ok");refreshLog()}catch(e){fail(e)}};
+$("mk").onclick=async()=>{try{setDraft(await api("/api/draft",{}));state(`Draft ready (${D.hash}). Waiting for the approver.`);refreshLog()}catch(e){fail(e)}};
+$("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value}));state(`Changes saved (${D.hash}). Earlier approval no longer applies.`);last="";refreshLog()}catch(e){fail(e)}};
+async function poll(){if(!D)return;try{const x=(await api("/api/drafts")).find(d=>d.draft_id==D.draft_id);let t,c="";
+ if(!x){t="The approver rejected this draft. Write a new one.";c="bad";for(const i of["subj","body","sv"])$(i).disabled=true}
+ else if(x.status=="sent"){t=`Sent by the approver. Message ${x.message_id}. This is a test stub, so no real email left.`;c="ok";for(const i of["subj","body","sv"])$(i).disabled=true}
+ else if(x.status=="approved"){t=`Approved (${x.hash}). Waiting for the approver to send.`;c="ok"}
+ else t=`Draft ready (${x.hash}). Waiting for the approver.`;
+ if(t!==last){last=t;state(t,c);refreshLog()}}catch(e){}}
+setInterval(poll,2000);
 boot().catch(e=>{$("h1").textContent="Cannot reach the API";$("lede").textContent=e.error?e.error:`Check that the backend is running at ${A}, then reload.`});
 </script></body></html>

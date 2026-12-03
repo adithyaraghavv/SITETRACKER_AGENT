@@ -18,7 +18,7 @@ class Blocked(Exception): pass
 
 class Gate:
     def __init__(self, log=LOG):
-        self._drafts, self._approved, self.log = {}, {}, Path(log)
+        self._drafts, self._approved, self._sent, self.log = {}, {}, {}, Path(log)
         self.log.parent.mkdir(parents=True, exist_ok=True)
 
     # --- agent-facing ---
@@ -27,6 +27,14 @@ class Gate:
         self._drafts[did] = dict(to=to, subject=subject, body=body)
         self._log("drafted", did, digest(to, subject, body))
         return {"draft_id": did, "status": "pending_human_approval", "hash": digest(to, subject, body)[:12]}
+
+    def list(self):  # read-only view for the approver page
+        out = []
+        for did, d in self._drafts.items():
+            h = digest(**d)
+            st = "sent" if did in self._sent else ("approved" if self._approved.get(did) == h else "pending")
+            out.append(dict(draft_id=did, hash=h[:12], status=st, message_id=(self._sent.get(did) or {}).get("message_id"), **d))
+        return out
 
     def status(self, did):
         return "approved" if did in self._approved else "pending_human_approval"
@@ -48,17 +56,20 @@ class Gate:
         self._drafts.pop(did, None); self._approved.pop(did, None); self._log("rejected", did, "", approver=who)
 
     def edit(self, did, **changes):  # human edits invalidate approval
+        if did in self._sent: raise Blocked("already sent")
         self._drafts[did].update(changes); self._approved.pop(did, None)
         self._log("edited_approval_cleared", did, digest(**self._drafts[did]))
 
     def send(self, did):
         d = self._drafts.get(did)
         if d is None: raise Blocked("unknown draft")
+        if did in self._sent: raise Blocked("already sent")
         if d["to"] not in ALLOWED_TO: raise Blocked(f"recipient {d['to']} not allowed")
         if self._approved.get(did) != digest(**d):
             self._log("blocked", did, digest(**d), reason="send without valid approval")
             raise Blocked("no valid human approval for this exact message")
         res = _send_email_stub(**d)
+        self._sent[did] = res
         self._log("sent", did, self._approved[did], result=res)
         return res
 

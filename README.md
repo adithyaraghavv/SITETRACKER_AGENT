@@ -3,7 +3,7 @@
 Run (Python 3.10+, no installs needed):
 
     python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 14 tests
+    python3 -m pytest -q tests    # 15 tests
 
 Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
 Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example`, set `AI_PROVIDER` and the key/model, export them.
@@ -20,6 +20,12 @@ Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.exampl
 - Piped or non-interactive runs never send. That is on purpose.
 - Edit the draft: open `agent/gate.py`, use `Gate.edit()`; approval clears and must be given again.
 - Swap the CSVs in `data/` for another invoice; same column names needed.
+
+## Web app: two pages (the main flow)
+Run `npm run dev`, then open two tabs:
+- http://127.0.0.1:5173/index.html is the **analyst** page: findings, Write draft, edit. It cannot approve or send.
+- http://127.0.0.1:5173/approve.html is the **approver** page (the VP): reads the exact email, ticks "I have read this", Approve, then Send. Approval covers that exact text; an edit on the analyst page sends the draft back to "waiting".
+The terminal flow above is optional.
 
 ## Web app (backend + frontend)
 Backend (Python standard library only, nothing to install): `python3 server.py` (port 8000, or `PORT`).

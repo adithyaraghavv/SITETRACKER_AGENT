@@ -14,11 +14,11 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 4. Never accuse the vendor of fraud. Suffix refs (-R2) and status/date conflicts are "verify", not "dispute".
 5. The three Sitetracker CSVs are confidential. They stay in `data/` and are git-ignored. The repo is public.
 6. No secrets in code. `.env` only. Do not install third-party packages or tools without asking Adi first. Current code is standard library only.
-7. Run `python -m pytest -q tests` (14 tests) before saying anything works. Verify by running it, not by reading it.
+7. Run `python -m pytest -q tests` (15 tests) before saying anything works. Verify by running it, not by reading it.
 
 ## Layout
 - `agent/recon.py` reconcile and compute; `report.py` markdown; `draft.py` email (mock template or LLM via AI_PROVIDER mock|anthropic|groq; model names from env); `gate.py` approval gate; `cli.py` terminal flow.
-- `server.py` stdlib HTTP API (port 8000). `web/` static page (port 5173). `dev.js` starts both: `npm run dev`. Open http://127.0.0.1:5173
+- `server.py` stdlib HTTP API (port 8000). `web/` static pages (port 5173): `index.html` analyst (draft/edit only), `approve.html` approver (approve/reject/send). `dev.js` starts both: `npm run dev`. Open http://127.0.0.1:5173
 - `prompts/system_prompt.txt` (also `PROMPT.txt`), `NOTE.md` (written note), `DEMO_SCRIPT.md`, `README.md`.
 
 ## Expected numbers (use as a regression check)

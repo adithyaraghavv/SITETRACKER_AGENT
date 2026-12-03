@@ -40,6 +40,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/analysis":
             r = reconcile(); r["lines"] = [dict(ref=i["raw_ref"], job=i["job"], total=i["total"]) for i in r.pop("items")]
             return self._out(200, r)
+        if self.path == "/api/drafts":
+            return self._out(200, GATE.list())
         if self.path == "/api/log":
             p = GATE.log
             return self._out(200, [json.loads(l) for l in open(p)][-20:] if p.exists() else [])
@@ -59,6 +61,8 @@ class H(BaseHTTPRequestHandler):
             if self.path == "/api/approve":   # client sends the hash of the text the person saw
                 GATE.approve(did, approver=b.get("approver", "human"), typed=f"APPROVE {b['hash']}", stdin=WebHuman())
                 return self._out(200, {"status": "approved"})
+            if self.path == "/api/reject":
+                GATE.reject(did, "human"); return self._out(200, {"status": "rejected"})
             if self.path == "/api/send":
                 return self._out(200, GATE.send(did))
         except Blocked as e:
