@@ -1,25 +1,48 @@
 # Written note
 
+## What I found
+$56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
+- $40,052.00 on 8 lines Sitetracker does not show as done (biggest: 04429 $15,000 still In Progress, 04427 $8,410 Scheduled, 04438 $1,830 Cancelled, 04430 $4,450 Unassigned).
+- $10,472.50 on 04433 and 04434: In Progress but with completion dates. I ask for evidence. I do not accuse.
+- $5,653.50 of quantity above the PO on 04435, 04436, 04437.
+- Six "-R2" refs to confirm are not re-bills.
+
 ## What broke and what changed
 - First pass trusted the invoice refs. "4432-R2" and "04401" did not match "JOB-04432". I added one normaliser; all 40 lines now join.
-- I first treated "In Progress with a completion date" (04433, 04434) as not done. The data contradicts itself, so I split it out as VERIFY ($10,472.50) instead of telling the vendor the work wasn't done.
-- First gate idea was "agent asks, human clicks". Too weak: the agent could still call send. Now the agent code has no path to send_email at all, and approval is tied to a hash of the exact message.
+- I first treated "In Progress with a completion date" (04433, 04434) as not done. The data contradicts itself, so I split it out as VERIFY instead of telling the vendor the work wasn't done.
+- First gate idea was "agent asks, human clicks". Too weak: the agent could still call send. Now the agent code has no path to send_email at all, and approval is tied to a hash of the exact message. Wrong or blocked attempts are logged too.
+- I put approval on a separate page from the analysis page, so the person who writes the draft is not the one who approves it.
+- The first real LLM run (Groq) failed in useful ways, and each is now handled:
+  - Groq blocked the default Python user agent (HTTP 403). I send a proper User-Agent.
+  - My model name no longer existed (HTTP 404). I listed the models my key can use and switched to `openai/gpt-oss-120b`.
+  - The model wrote markdown (`**bold**`) in a plain-text email. The prompt now forbids it, and code strips it.
+  - The model wrote "($0)" for the -R2 lines, because the code had passed it a zero. Zero is no longer an allowed figure, and -R2 lines carry no amount.
+  - The model left "[Your Name]" in the sign-off. A draft with a placeholder is now rejected and falls back to the template.
+- The page always shows how a draft was written (template, AI with figures checked, or fell back and why). A fallback is never silent.
 
 ## What I stubbed and why
-- send_email: the provided stub, always "sent".
-- Approval UI: a terminal prompt. Real product = approve button in Slack/Sitetracker. Same hash logic.
-- Data: three CSV files, no live Sitetracker API.
-- Real LLM mode is written but I did not run it (no key in my build environment). Mock mode and all 20 tests ran.
-- Not an open-ended tool-calling agent: the steps are fixed, only the drafting uses the LLM. I chose that so the numbers are always right.
+- send_email: the provided stub, always "sent" (msg_8841).
+- Approval UI: two local web pages (analyst and approver). There is no login between them, so anyone who can open the approver page can approve; the approver is only labelled "human". Real product = an approve button inside Sitetracker or Slack, with a real identity. The hash logic stays the same.
+- Data: three CSV files, no live Sitetracker API. They are Sitetracker's files, so they are not in the repo: copy them into `data/`.
+- Drafts are kept in memory in one server process. Restart loses them.
+- Not deployed. It runs locally with `npm run dev`. I did not put confidential data on a server.
+- Not an open-ended tool-calling agent: the steps are fixed and only the wording uses the LLM. I chose that so the money is always right.
 
 ## Next, with another day
 - Live Sitetracker API pull; check -R2 jobs against past invoices (needs invoice history); photo/closeout evidence check.
-- Approval inside Slack/Teams with an audit trail; edit-in-place draft.
+- Approval inside Slack/Teams with real identity and a persistent audit trail; edit-in-place draft.
 - Multi-invoice batch and a one-page VP summary.
+
 ## Never build
-- Auto-send, or an LLM that does the dollar maths, or "auto-approve under $X". The value is that a person stays accountable.
+- Auto-send, an LLM that does the dollar maths, or "auto-approve under $X". The value is that a person stays accountable.
 - Accusing the vendor of fraud in text. We ask for evidence.
 
 ## Where AI was used and how I checked it
-- Claude helped plan and write the code and docs.
-- I checked by: independently recomputing totals in a separate script (line sum = $172,929.50 = stated total; 13 lines not complete = $50,524.50 of which $40,052.00 firm and $10,472.50 conflicting; 3 quantity overages = $5,653.50), 13 pytest tests incl. approval bypass attempts (bot stdin, wrong phrase, edit after approval, tampering, wrong recipient), and a check that LLM drafts may only contain dollar figures the code computed.
+- Claude (Claude Code) helped plan and write the code, tests and docs. I ran and read it on my own machine.
+- The email wording can come from a Groq model (`openai/gpt-oss-120b`). It only writes wording. Every dollar figure comes from the code.
+- How I checked it:
+  - I recomputed the totals in a separate script that uses only the csv module and none of the agent's code. Line sum = $172,929.50 = stated total; not complete $40,052.00 (8 lines); conflict $10,472.50; over PO $5,653.50; at risk $56,178.00.
+  - 20 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
+  - A check that an AI draft may only contain dollar figures the code computed, has no placeholder, and has no markdown.
+  - I ran the real Groq model end to end and read the draft against the page: amounts, status wording, and no fraud language.
+- The AI draft is still only a draft. A person reads it and approves it before anything is sent.
