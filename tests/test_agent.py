@@ -130,7 +130,8 @@ def test_markdown_is_stripped_from_ai_draft(r, monkeypatch):
     import json
     from agent import draft
     monkeypatch.setenv("AI_PROVIDER", "groq")
-    monkeypatch.setattr(draft, "_llm", lambda system, user: json.dumps({"subject": "**Query** on CLC-26-0342", "body": "**1. Items**\n- 04429: $15,000.00"}))
+    body = "**1. Items**\n" + "\n".join(f"- {f['ref']}" for f in r["findings"] if f["category"] != "arithmetic") + "\n- 04429: $15,000.00"
+    monkeypatch.setattr(draft, "_llm", lambda system, user: json.dumps({"subject": "**Query** on CLC-26-0342", "body": body}))
     d, src = draft.make_draft_meta(r)
     assert src["kind"] == "ai" and "*" not in d["body"] and "*" not in d["subject"] and "$15,000.00" in d["body"]
 
@@ -144,3 +145,44 @@ def test_ai_draft_guards(r, monkeypatch):
     monkeypatch.setattr(draft, "_llm", lambda s_, u: json.dumps({"subject": "Query", "body": "04429: $15,000.00\n[Your Name]"}))
     d, src = draft.make_draft_meta(r)
     assert src["kind"] == "fallback" and "placeholder" in src["text"] and "[Your Name]" not in d["body"]
+
+
+def test_buckets_add_up_to_the_invoice(r):
+    s = r["summary"]
+    assert s["pay_now"] == D("113006.00") and s["confirm_first"] == D("3745.50") and s["total_at_risk"] == D("56178.00")
+    assert s["pay_now"] + s["confirm_first"] + s["total_at_risk"] == r["checks"]["stated_total"]
+
+def test_vendor_email_never_sees_our_payment_plan(r):
+    from agent import draft
+    assert not any(k in draft.facts(r)[0] for k in ("pay_now", "confirm_first"))
+    assert draft.validate("we will pay $113,006.00 now", r) == ["$113,006.00"]
+
+def test_draft_that_drops_a_line_or_accuses_is_rejected(r, monkeypatch):
+    import json
+    from agent import draft
+    all_refs = " ".join(f["ref"] for f in r["findings"] if f["category"] != "arithmetic")
+    ok = {"subject": "Query", "body": all_refs}
+    assert draft.check_draft(ok, r) == []
+    assert "left out lines" in draft.check_draft({"subject": "Query", "body": "04429 only"}, r)[0]
+    assert "accusing" in draft.check_draft({"subject": "Query", "body": all_refs + " this looks like fraud"}, r)[0]
+
+
+def test_eval_summary_counts_fallbacks():
+    from agent import eval_drafts as ev
+    fake = iter([dict(kind="ai", text="ok"), dict(kind="fallback", text="x Reason: HTTP 403 from api.groq.com: {...}"), dict(kind="fallback", text="x Reason: draft contains a placeholder like [Your Name]")])
+    res = ev.run(3, r={}, make=lambda r: (None, next(fake)))
+    s = ev.summarize(res)
+    assert s["n"] == 3 and s["accepted"] == 1 and s["fell_back"] == 2 and len(s["reasons"]) == 2
+
+def test_csv_export_lists_every_flagged_line():
+    import csv, io, server
+    class Fake: pass
+    out = {}
+    h = server.H.__new__(server.H)
+    h.send_response = lambda c: out.setdefault("code", c); h.send_header = lambda k, v: out.setdefault("h", {}).__setitem__(k, v)
+    h.end_headers = lambda: None; h.wfile = io.BytesIO()
+    h._csv()
+    rows = list(csv.reader(io.StringIO(h.wfile.getvalue().decode("utf-8-sig"))))
+    assert out["code"] == 200 and "text/csv" in out["h"]["Content-Type"]
+    assert len(rows) - 1 == 8 + 2 + 3 + 6 and rows[1][0] == "04429"          # biggest hold first
+    assert sum(float(x[4]) for x in rows[1:] if x[4]) == 56178.00

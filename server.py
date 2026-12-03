@@ -41,12 +41,32 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/analysis":
             r = reconcile(); r["lines"] = [dict(ref=i["raw_ref"], job=i["job"], total=i["total"]) for i in r.pop("items")]
             return self._out(200, r)
+        if self.path == "/api/export.csv":
+            return self._csv()
         if self.path == "/api/drafts":
             return self._out(200, [dict(x, source=SRC.get(x["draft_id"])) for x in GATE.list()])
         if self.path == "/api/log":
             p = GATE.log
             return self._out(200, [json.loads(l) for l in open(p)][-20:] if p.exists() else [])
         self._out(404, {"error": "not found"})
+    def _csv(self):
+        import csv, io
+        r = reconcile(); tot = {l["job"]: l["total"] for l in r["items"]}
+        kinds = {"not_complete": ("1 Hold", "Not done in Sitetracker", "Corrected invoice, or proof the work was finished"),
+                 "verify_status": ("2 Hold", "Status and dates conflict", "Completion evidence (ask the field team first)"),
+                 "qty_over_po": ("3 Hold", "Quantity above the PO", "Change order or support for the extra quantity"),
+                 "verify_suffix": ("4 Confirm first", "-R2 suffix, possible re-bill", "Confirm this is not a re-bill of an earlier invoice")}
+        rows = sorted((f for f in r["findings"] if f["category"] in kinds), key=lambda f: (kinds[f["category"]][0], -f["amount"]))
+        buf = io.StringIO(); w = csv.writer(buf)
+        w.writerow(["Ref", "Site", "Action", "Issue", "Amount at issue", "Line total billed", "What to ask for", "Our record"])
+        for f in rows:
+            a, issue, ask = kinds[f["category"]]
+            w.writerow([f["ref"], f["location"], a.split(" ", 1)[1], issue, f"{f['amount']:.2f}" if f["amount"] else "", f"{tot[f['job']]:.2f}", ask, f["why"]])
+        b = buf.getvalue().encode("utf-8-sig")   # BOM so Excel opens it cleanly
+        self.send_response(200)
+        for k, v in {"Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="dispute_list_CLC-26-0342.csv"',
+                     "Access-Control-Allow-Origin": ORIGIN}.items(): self.send_header(k, v)
+        self.end_headers(); self.wfile.write(b)
     def do_POST(self):
         if not self._auth(): return
         n = int(self.headers.get("Content-Length") or 0)

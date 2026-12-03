@@ -59,11 +59,17 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
 .top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
 .top .cnt{display:inline-block;margin-left:6px;padding:0 7px;background:var(--check);color:var(--ink);font-size:12px;font-weight:600;border-radius:9px}
 .top .cnt[hidden]{display:none}
+.plan{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:0 18px;align-items:start;margin:0 0 26px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.plan>div{padding:10px 0}.plan b{display:block;font:600 24px "IBM Plex Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.plan span{color:var(--mute);font-size:13px;display:block;max-width:30ch}.plan i{display:inline-block;width:10px;height:10px;margin-right:6px}
+.plan .dl{align-self:center}
+@media(max-width:760px){.plan{grid-template-columns:1fr}}
 .src{margin:6px 0 0;font-size:13px;color:var(--mute)}.src.fallback{color:#9a3d00}
 </style></head><body><div class="wrap">
 <h1 id="h1">Reading the invoice…</h1>
 <p class="lede" id="lede"></p>
 <p class="who" id="who"></p>
+<div class="plan" id="plan"></div>
 <div class="bar" id="bar" role="list" aria-label="Every invoice line, width shows dollars"></div>
 <div class="legend" id="legend"></div><p class="tip" id="tip">Each block is one invoice line. Wider means more money. Select a block to find it in the list.</p>
 <div class="cols"><section id="lists"></section>
@@ -103,8 +109,13 @@ async function boot(){
   return `<div class="grp"><header><h2>${t}</h2><span class="sum">${M(fs.reduce((a,f)=>a+ +f.amount,0))}</span></header><p class="why">${w}</p><table>`+
   fs.map(f=>`<tr data-ref="${f.ref}"><td class="job">${f.ref}</td><td class="site">${f.location}</td><td>${f.why}</td><td class="amt">${M(f.amount)}</td></tr>`).join("")+`</table></div>`}).join("")+
   `<p class="foot">${r.findings.filter(f=>f.category=="verify_suffix").length} lines carry an -R2 suffix (${r.findings.filter(f=>f.category=="verify_suffix").map(f=>f.ref).join(", ")}). They may be re-bills. The email asks Corridor Line to confirm, and does not accuse.</p>`;
+
+ const sm=r.summary;
+ $("plan").innerHTML=`<div><b>${M(sm.pay_now)}</b><span><i style="background:var(--ok)"></i>Pay now. No issue found.</span></div><div><b>${M(sm.confirm_first)}</b><span><i style="background:var(--check)"></i>Confirm first. -R2 lines: check they are not re-bills.</span></div><div><b>${M(sm.total_at_risk)}</b><span><i style="background:var(--fiber)"></i>Hold. Not to be paid as billed.</span></div><div class="dl"><button class="b" id="csv">Download dispute list (CSV)</button></div>`;
+ $("csv").onclick=downloadCsv;
  refreshLog();
 }
+async function downloadCsv(){try{const r=await fetch(A+"/api/export.csv",{headers:{"X-Access-Token":T}});if(!r.ok)throw await r.json();const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download="dispute_list_CLC-26-0342.csv";a.click();URL.revokeObjectURL(u)}catch(e){state(explain(e),"bad")}}
 function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
  document.querySelectorAll(`[data-ref="${ref}"]`).forEach(e=>e.classList.add("hl"));
  const row=document.querySelector(`tr[data-ref="${ref}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}

@@ -19,6 +19,18 @@ def load_env(path):
 
 load_env(Path(__file__).resolve().parent.parent / ".env")
 
+INTERNAL = ("pct_of_invoice", "pay_now", "confirm_first")   # our own payment plan is never part of a vendor email
+BANNED = ("fraud", "double-bill", "double bill", "overcharg", "dishonest", "false claim", "steal")
+
+def check_draft(d, r):
+    """Content rules the model can break. Returns a list of problems (empty = fine)."""
+    text = d["body"] + " " + d["subject"]
+    refs = [f["ref"] for f in r["findings"] if f["category"] in ("not_complete", "verify_status", "qty_over_po", "verify_suffix")]
+    bad = []
+    if (missing := sorted({x for x in refs if x not in text})): bad.append(f"left out lines {missing}")
+    if (words := [w for w in BANNED if w in text.lower()]): bad.append(f"accusing wording {words}")
+    return bad
+
 def facts(r):
     out = []
     for f in r["findings"]:
@@ -74,7 +86,7 @@ def _llm(system, user):
 
 def validate(body, r):
     """Every $ amount in an LLM draft must be a figure the code computed. Otherwise reject."""
-    allowed = {money(f["amount"]) for f in r["findings"] if f["amount"]} | {money(v) for k, v in r["summary"].items() if k != "pct_of_invoice" and v} | {money(r["checks"]["stated_total"])}   # zero is not an allowed figure
+    allowed = {money(f["amount"]) for f in r["findings"] if f["amount"]} | {money(v) for k, v in r["summary"].items() if k not in INTERNAL and v} | {money(r["checks"]["stated_total"])}   # zero is not an allowed figure
     bad = [a for a in re.findall(r"\$[\d,]+(?:\.\d\d)?", body) if money(a.replace("$", "").replace(",", "")) not in allowed]
     return bad
 
@@ -84,12 +96,13 @@ def make_draft_meta(r):
     if prov == "mock": return mock_draft(r), dict(kind="template", text="Template draft. No AI was used.")
     try:
         system = PROMPT.read_text()
-        out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items()}, findings=facts(r))))
+        out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items() if k not in INTERNAL}, findings=facts(r))))
         j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
         j["body"], j["subject"] = (re.sub(r"\*\*|__|^#+\s*", "", j[k], flags=re.M).strip() for k in ("body", "subject"))   # no markdown in an email
         if re.search(r"\[[^\]]+\]", j["body"] + j["subject"]): raise ValueError("draft contains a placeholder like [Your Name]")
         bad = validate(j["body"], r)
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
+        if (problems := check_draft(j, r)): raise ValueError("; ".join(problems))
         return dict(to=TO, subject=j["subject"], body=j["body"]), dict(kind="ai", text=f"Written by AI ({prov}). Every dollar figure was checked against the code's numbers.")
     except Exception as e:
         print(f"[warn] LLM draft failed ({e}); using template draft")

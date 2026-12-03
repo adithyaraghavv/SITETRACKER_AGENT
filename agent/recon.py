@@ -78,6 +78,13 @@ def reconcile(invoice=None, jobs=None, pols=None):
         rate=by("rate_mismatch"))
     summary["total_at_risk"] = summary["dispute"] + summary["verify"] + summary["overage"] + summary["rate"]
     summary["pct_of_invoice"] = (summary["total_at_risk"] / stated * 100).quantize(D("0.1")) if stated else None
+    # What to do with the money. HOLD = disputed above. CONFIRM FIRST = the part of -R2 (possible re-bill) lines not already held.
+    held = {}
+    for f in F:
+        if f["category"] in ("not_complete", "verify_status", "qty_over_po", "rate_mismatch"): held[f["job"]] = held.get(f["job"], D(0)) + f["amount"]
+    suffix_jobs = {f["job"] for f in F if f["category"] == "verify_suffix"}
+    summary["confirm_first"] = sum((max(l["total"] - held.get(l["job"], D(0)), D(0)) for l in items if l["job"] in suffix_jobs), D(0))
+    summary["pay_now"] = sum_lines - summary["total_at_risk"] - summary["confirm_first"]
     return dict(meta=meta, checks=checks, findings=F, summary=summary, jobs_not_invoiced=not_billed, items=items)
 
 def money(x): return f"${D(x):,.2f}"

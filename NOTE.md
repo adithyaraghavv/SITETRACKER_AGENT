@@ -6,6 +6,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - $10,472.50 on 04433 and 04434: In Progress but with completion dates. I ask for evidence. I do not accuse.
 - $5,653.50 of quantity above the PO on 04435, 04436, 04437.
 - Six "-R2" refs to confirm are not re-bills.
+- What to do with the money: pay now $113,006.00 (no issue), confirm first $3,745.50 (the -R2 lines not already held), hold $56,178.00. I did not say "pay everything else", because paying the -R2 lines before checking for re-bills would defeat the check.
 
 ## What broke and what changed
 - First pass trusted the invoice refs. "4432-R2" and "04401" did not match "JOB-04432". I added one normaliser; all 40 lines now join.
@@ -42,7 +43,8 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - The email wording can come from a Groq model (`openai/gpt-oss-120b`). It only writes wording. Every dollar figure comes from the code.
 - How I checked it:
   - I recomputed the totals in a separate script that uses only the csv module and none of the agent's code. Line sum = $172,929.50 = stated total; not complete $40,052.00 (8 lines); conflict $10,472.50; over PO $5,653.50; at risk $56,178.00.
-  - 20 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
-  - A check that an AI draft may only contain dollar figures the code computed, has no placeholder, and has no markdown.
+  - 25 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
+  - A check that an AI draft may only contain dollar figures the code computed (zero is not one), has no placeholder, no markdown, no accusing words, and does not drop any flagged line. Our payment plan is never given to the model.
+  - `python -m agent.eval_drafts` runs the drafter many times and reports the pass rate and why the rest fell back.
   - I ran the real Groq model end to end and read the draft against the page: amounts, status wording, and no fraud language.
 - The AI draft is still only a draft. A person reads it and approves it before anything is sent.

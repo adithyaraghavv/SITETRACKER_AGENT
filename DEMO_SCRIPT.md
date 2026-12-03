@@ -2,7 +2,7 @@
 Setup: `npm run dev`. Two browser tabs side by side: analyst http://127.0.0.1:5173/index.html and approver http://127.0.0.1:5173/approve.html
 
 0:00 "Corridor Line sent a $172,929.50 invoice. The VP thinks they bill for work not done. This agent checks it against Sitetracker and drafts the dispute, but cannot send without a person."
-0:30 Analyst tab. Point at the headline: $56,178 (32.5%) should not be paid as billed. Point at the bar: orange is work not done.
+0:30 Analyst tab. Read the strip: pay $113,006 now, confirm $3,745.50 (-R2 lines), hold $56,178. Click Download dispute list: this is what the VP hands to her team. Point at the headline: $56,178 (32.5%) should not be paid as billed. Point at the bar: orange is work not done.
 1:15 Scroll the list: 8 jobs billed but not complete ($40,052): 04438 Cancelled, 04430 Unassigned, 04427 Scheduled, 04429 $15,000 still In Progress.
 2:00 "Two I did NOT call fraud": 04433 and 04434 are In Progress but have completion dates. Data conflict, so we ask for evidence. Also 3 quantity overages ($5,653.50) and six -R2 refs to confirm.
 2:45 Click Write draft. "Polite, specific, every number from code, not from the AI." Note the analyst page has no approve or send button.
