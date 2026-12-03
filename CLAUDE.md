@@ -1,0 +1,36 @@
+# Project briefing for Claude Code
+
+If `CONTEXT_PRIVATE.md` exists in this folder, read it first (it is git-ignored on purpose; never commit it).
+
+## What this is
+A take-home exercise: an agent that reconciles a subcontractor invoice (Corridor Line, CLC-26-0342, stated total $172,929.50)
+against Sitetracker job and PO-line exports, drafts a dispute email, and needs a REAL human approval before anything is sent.
+Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be direct. He wants the UI to look designed, not template-generated.
+
+## Hard rules (do not break)
+1. The agent/LLM code can never send email. `send_email` exists only inside `agent/gate.py` (a stub). `test_agent_code_has_no_send_path` enforces it.
+2. Approval is bound to a SHA-256 of the exact (to, subject, body). Any edit voids approval. Recipient is locked to ap@corridorline.example.
+3. Every dollar figure comes from `agent/recon.py` (Decimal). The LLM only writes wording; `draft.validate()` rejects numbers the code did not compute.
+4. Never accuse the vendor of fraud. Suffix refs (-R2) and status/date conflicts are "verify", not "dispute".
+5. The three Sitetracker CSVs are confidential. They stay in `data/` and are git-ignored. The repo is public.
+6. No secrets in code. `.env` only. Do not install third-party packages or tools without asking Adi first. Current code is standard library only.
+7. Run `python -m pytest -q tests` (13 tests) before saying anything works. Verify by running it, not by reading it.
+
+## Layout
+- `agent/recon.py` reconcile and compute; `report.py` markdown; `draft.py` email (mock template or LLM via AI_PROVIDER mock|anthropic|groq; model names from env); `gate.py` approval gate; `cli.py` terminal flow.
+- `server.py` stdlib HTTP API (port 8000). `web/` static page (port 5173). `dev.js` starts both: `npm run dev`. Open http://127.0.0.1:5173
+- `prompts/system_prompt.txt` (also `PROMPT.txt`), `NOTE.md` (written note), `DEMO_SCRIPT.md`, `README.md`.
+
+## Expected numbers (use as a regression check)
+Total at risk $56,178.00 (32.5%): not complete $40,052.00 (8 lines), status vs dates conflict $10,472.50 (04433, 04434), over PO $5,653.50 (04435, 04436, 04437). Six -R2 refs to confirm. Line sum equals stated total.
+
+## Status
+Done: recon, gate, tests, API, web UI (redesign), npm run dev, repo pushed.
+Not verified: fonts and the top bar fit on Adi's screen; real-LLM mode never run (no key was available); nothing deployed.
+
+## Next, in order
+1. Look at the page, fix any layout issue (the invoice bar must fit the width).
+2. Run real-LLM mode once with Adi's Groq key (set AI_PROVIDER, GROQ_API_KEY, GROQ_MODEL in `.env`); confirm `validate()` fallback works.
+3. Deploy: backend (Python, `python3 server.py`, Procfile present) to Railway or Render with ALLOWED_ORIGIN and ACCESS_TOKEN; frontend `web/` to Netlify (CLI from Adi's laptop); set `web/config.js` to the backend URL. Single backend instance (drafts are in memory).
+4. Optional: tool-calling agent loop (LLM picks tools, only `submit_draft` exposed). Only if time allows; the brief allows "a Python script with an LLM call".
+5. Adi records a 5-minute video using `DEMO_SCRIPT.md`, then submits.
