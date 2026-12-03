@@ -3,7 +3,7 @@
 Run (Python 3.10+, no installs needed):
 
     python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 13 tests
+    python3 -m pytest -q tests    # 14 tests
 
 Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
 Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example`, set `AI_PROVIDER` and the key/model, export them.

@@ -51,6 +51,13 @@ def test_wrong_phrase(tmp_path):
     g, s = mk(tmp_path)
     with pytest.raises(Blocked): g.approve(s["draft_id"], "h", "yes", stdin=Human())
 
+def test_blocked_attempts_are_logged(tmp_path):
+    g, s = mk(tmp_path)
+    with pytest.raises(Blocked): g.approve(s["draft_id"], "h", "yes", stdin=Human())
+    with pytest.raises(Blocked): g.send(s["draft_id"])
+    events = [l for l in g.log.read_text().splitlines() if '"blocked"' in l]
+    assert len(events) == 2
+
 def test_approve_then_send(tmp_path):
     g, s = mk(tmp_path); g.approve(s["draft_id"], "h", f"APPROVE {s['hash']}", stdin=Human())
     assert g.send(s["draft_id"])["status"] == "sent"

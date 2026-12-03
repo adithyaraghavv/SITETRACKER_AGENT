@@ -35,9 +35,11 @@ class Gate:
     def approve(self, did, approver, typed, *, stdin=None):
         stdin = sys.stdin if stdin is None else stdin
         if not getattr(stdin, "isatty", lambda: False)() and not getattr(stdin, "_human_channel", False):
+            self._log("blocked", did, "", reason="no human channel")
             raise Blocked("approval needs a human at a terminal")
         d = self._drafts[did]; h = digest(**d)
         if typed.strip() != f"APPROVE {h[:12]}":
+            self._log("blocked", did, h, reason="approval phrase did not match")
             raise Blocked("approval phrase did not match this exact draft")
         self._approved[did] = h
         self._log("approved", did, h, approver=approver)
@@ -53,7 +55,9 @@ class Gate:
         d = self._drafts.get(did)
         if d is None: raise Blocked("unknown draft")
         if d["to"] not in ALLOWED_TO: raise Blocked(f"recipient {d['to']} not allowed")
-        if self._approved.get(did) != digest(**d): raise Blocked("no valid human approval for this exact message")
+        if self._approved.get(did) != digest(**d):
+            self._log("blocked", did, digest(**d), reason="send without valid approval")
+            raise Blocked("no valid human approval for this exact message")
         res = _send_email_stub(**d)
         self._log("sent", did, self._approved[did], result=res)
         return res

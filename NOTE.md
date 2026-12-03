@@ -9,7 +9,7 @@
 - send_email: the provided stub, always "sent".
 - Approval UI: a terminal prompt. Real product = approve button in Slack/Sitetracker. Same hash logic.
 - Data: three CSV files, no live Sitetracker API.
-- Real LLM mode is written but I did not run it (no key in my build environment). Mock mode and all 13 tests ran.
+- Real LLM mode is written but I did not run it (no key in my build environment). Mock mode and all 14 tests ran.
 - Not an open-ended tool-calling agent: the steps are fixed, only the drafting uses the LLM. I chose that so the numbers are always right.
 
 ## Next, with another day
