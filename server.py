@@ -71,6 +71,12 @@ class H(BaseHTTPRequestHandler):
             return self._out(400, {"error": "bad request"})
         self._out(404, {"error": "not found"})
 
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"   # on Windows this flag lets a second server share the port, so an old copy keeps answering
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
-    print(f"API on http://localhost:{port}"); ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()
+    try: srv = Server(("0.0.0.0", port), H)
+    except OSError:
+        raise SystemExit(f"Port {port} is already in use, probably an old copy of this server. Stop it first (Windows: netstat -ano | findstr :{port}, then taskkill /PID <pid> /F).")
+    print(f"API on http://localhost:{port}"); srv.serve_forever()

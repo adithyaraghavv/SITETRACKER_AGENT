@@ -25,6 +25,6 @@ const kids = [
   run("web", ["-m", "http.server", "5173", "--bind", "127.0.0.1"], path.join(__dirname, "web")),
 ];
 let closing = false;
-function shutdown() { if (closing) return; closing = true; kids.forEach(k => { try { k.kill(); } catch (e) {} }); setTimeout(() => process.exit(0), 300); }
+function shutdown() { if (closing) return; closing = true; kids.forEach(k => { try { if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(k.pid), "/T", "/F"]); else k.kill(); } catch (e) {} }); setTimeout(() => process.exit(0), 300); }
 process.on("SIGINT", shutdown); process.on("SIGTERM", shutdown);
 setTimeout(() => console.log("\nOpen http://127.0.0.1:5173  (press Ctrl+C to stop both)\n"), 800);
