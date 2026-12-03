@@ -109,3 +109,18 @@ def test_draft_source_is_never_hidden(r, monkeypatch):
     d, src = make_draft_meta(r); assert src["kind"] == "template" and d["to"] == "ap@corridorline.example"
     monkeypatch.setenv("AI_PROVIDER", "groq"); monkeypatch.delenv("GROQ_API_KEY", raising=False)   # no key: must fall back, and say so
     d, src = make_draft_meta(r); assert src["kind"] == "fallback" and "GROQ_API_KEY" in src["text"] and d["body"]
+
+
+def test_llm_request_has_user_agent_and_error_shows_provider_message(monkeypatch):
+    import io, urllib.error, urllib.request
+    from agent import draft
+    seen = {}
+    def ok(req, timeout=0):
+        seen["ua"] = req.get_header("User-agent"); seen["auth"] = req.get_header("Authorization")
+        return io.BytesIO(b'{"choices":[{"message":{"content":"hi"}}]}')
+    monkeypatch.setenv("AI_PROVIDER", "groq"); monkeypatch.setenv("GROQ_API_KEY", "k"); monkeypatch.setenv("GROQ_MODEL", "m")
+    monkeypatch.setattr(urllib.request, "urlopen", ok)
+    assert draft._llm("s", "u") == "hi" and seen["ua"] == draft.UA and "python-urllib" not in seen["ua"].lower()
+    def deny(req, timeout=0): raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"error code: 1010"))
+    monkeypatch.setattr(urllib.request, "urlopen", deny)
+    with pytest.raises(RuntimeError, match="403 from api.groq.com: error code: 1010"): draft._llm("s", "u")
