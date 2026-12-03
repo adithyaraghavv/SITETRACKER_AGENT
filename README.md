@@ -1,0 +1,32 @@
+# Invoice reconciliation agent (Corridor Line CLC-26-0342)
+
+Run (Python 3.10+, no installs needed):
+
+    python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
+    python3 -m pytest -q tests    # 13 tests
+
+Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
+Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example`, set `AI_PROVIDER` and the key/model, export them.
+
+## What happens
+1. Code reads the 3 exports, cleans job refs ("04401", "4432-R2"), joins invoice, jobs and PO lines.
+2. Code finds the problems and adds up the dollars. The AI never does maths.
+3. A draft email to ap@corridorline.example is written (template, or LLM in real mode; LLM figures are checked against code's figures).
+4. **A human must type `APPROVE <code>`**. The code is a hash of the exact To/Subject/Body. Change one character and the approval is void.
+5. Only then does the stub `send_email` run. Everything is logged.
+
+## For the Sales Engineer
+- Say: "It found $56,178 (32.5%) of a $172,929.50 invoice that should not be paid as billed."
+- Piped or non-interactive runs never send. That is on purpose.
+- Edit the draft: open `agent/gate.py`, use `Gate.edit()`; approval clears and must be given again.
+- Swap the CSVs in `data/` for another invoice; same column names needed.
+
+## Web app (backend + frontend)
+Backend (Python standard library only, nothing to install): `python3 server.py` (port 8000, or `PORT`).
+Frontend: static files in `web/`. Open with `cd web && python3 -m http.server 5173`, then http://localhost:5173.
+Deploy: backend on Railway/Render (start command `python3 server.py`, set `ALLOWED_ORIGIN` to your Netlify URL and optionally `ACCESS_TOKEN`);
+frontend on Netlify (publish dir `web`), edit `web/config.js` with the backend URL (and the same token).
+Note: the backend keeps drafts in memory. Run a single instance.
+
+## Data
+The three exercise CSVs are Sitetracker's confidential files and are not in this repo. Copy them into `data/` with their original names, then run.

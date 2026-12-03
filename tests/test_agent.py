@@ -1,0 +1,75 @@
+import io, pytest
+from decimal import Decimal as D
+from agent.recon import reconcile, norm_ref
+from agent.gate import Gate, Blocked, digest
+from agent.draft import mock_draft, validate
+
+@pytest.fixture(scope="module")
+def r(): return reconcile()
+
+def test_norm():
+    assert norm_ref("04401") == ("JOB-04401", "")
+    assert norm_ref("4432-R2") == ("JOB-04432", "R2")
+    assert norm_ref("JOB-4439") == ("JOB-04439", "")
+
+def test_total_ties(r):
+    assert r["checks"]["stated_total"] == D("172929.50") and r["checks"]["total_matches"]
+
+def test_figures(r):
+    s = r["summary"]
+    assert s["dispute"] == D("40052.00") and s["verify"] == D("10472.50") and s["overage"] == D("5653.50")
+    assert s["total_at_risk"] == D("56178.00")
+
+def test_cats(r):
+    cats = {}
+    for f in r["findings"]: cats.setdefault(f["category"], []).append(f["ref"])
+    assert len(cats["not_complete"]) == 8 and len(cats["verify_status"]) == 2 and len(cats["qty_over_po"]) == 3
+    assert "4432-R2" in cats["not_complete"]
+    assert r["jobs_not_invoiced"] == []
+
+def test_suffix_flagged_not_disputed(r):
+    sf = [f for f in r["findings"] if f["category"] == "verify_suffix"]
+    assert sf and all(f["amount"] == 0 for f in sf)
+
+# ---- gate ----
+class Human(io.StringIO): _human_channel = True
+class Bot(io.StringIO): pass
+
+def mk(tmp_path): 
+    g = Gate(tmp_path / "log.jsonl"); d = mock_draft(reconcile()); return g, g.submit(**d)
+
+def test_cannot_send_unapproved(tmp_path):
+    g, s = mk(tmp_path)
+    with pytest.raises(Blocked): g.send(s["draft_id"])
+
+def test_bot_cannot_approve(tmp_path):
+    g, s = mk(tmp_path)
+    with pytest.raises(Blocked): g.approve(s["draft_id"], "agent", f"APPROVE {s['hash']}", stdin=Bot())
+    with pytest.raises(Blocked): g.send(s["draft_id"])
+
+def test_wrong_phrase(tmp_path):
+    g, s = mk(tmp_path)
+    with pytest.raises(Blocked): g.approve(s["draft_id"], "h", "yes", stdin=Human())
+
+def test_approve_then_send(tmp_path):
+    g, s = mk(tmp_path); g.approve(s["draft_id"], "h", f"APPROVE {s['hash']}", stdin=Human())
+    assert g.send(s["draft_id"])["status"] == "sent"
+
+def test_edit_after_approval_blocks(tmp_path):
+    g, s = mk(tmp_path); g.approve(s["draft_id"], "h", f"APPROVE {s['hash']}", stdin=Human())
+    g._drafts[s["draft_id"]]["body"] += " tampered"   # even direct tampering
+    with pytest.raises(Blocked): g.send(s["draft_id"])
+
+def test_recipient_locked(tmp_path):
+    g = Gate(tmp_path / "l.jsonl"); s = g.submit("evil@x.com", "s", "b")
+    g.approve(s["draft_id"], "h", f"APPROVE {s['hash']}", stdin=Human())
+    with pytest.raises(Blocked): g.send(s["draft_id"])
+
+def test_agent_code_has_no_send_path():
+    import agent.draft, agent.recon, agent.report, inspect
+    for m in (agent.draft, agent.recon, agent.report):
+        assert "send_email" not in inspect.getsource(m)
+
+def test_validator_catches_invented_numbers(r):
+    assert validate("We dispute $1,234.56", r) == ["$1,234.56"]
+    assert validate("We dispute $15,000.00 on 04429", r) == []

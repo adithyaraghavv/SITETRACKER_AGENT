@@ -1,0 +1,68 @@
+"""Drafting. Mock = template. Real LLM (AI_PROVIDER=anthropic|groq) writes the prose, then code checks it."""
+import json, os, re, urllib.request
+from pathlib import Path
+from .recon import money
+
+PROMPT = (Path(__file__).resolve().parent.parent / "prompts" / "system_prompt.txt")
+TO = "ap@corridorline.example"
+
+def facts(r):
+    return [dict(ref=f["ref"], site=f["location"], category=f["category"], amount=str(f["amount"]), why=f["why"])
+            for f in r["findings"] if f["category"] in ("not_complete", "verify_status", "qty_over_po", "verify_suffix")]
+
+def mock_draft(r):
+    m, s = r["meta"], r["summary"]
+    L = [f"Hello,", "",
+         f"We are reviewing invoice {m.get('Invoice No')} (PO {m.get('PO Reference')}) against our job records and need your help with the lines below before we can release payment.", ""]
+    nc = [f for f in r["findings"] if f["category"] == "not_complete"]
+    if nc:
+        L.append(f"1) Lines billed in full where our records do not show the work completed ({money(s['dispute'])}):")
+        L += [f"   - {f['ref']} ({f['location']}): {money(f['amount'])}. Our status: {f['status']}." for f in nc]; L.append("")
+    vs = [f for f in r["findings"] if f["category"] == "verify_status"]
+    if vs:
+        L.append(f"2) Lines where our status and dates disagree; please send completion evidence ({money(s['verify'])}):")
+        L += [f"   - {f['ref']} ({f['location']}): {money(f['amount'])}." for f in vs]; L.append("")
+    q = [f for f in r["findings"] if f["category"] == "qty_over_po"]
+    if q:
+        L.append(f"3) Quantities above the PO ({money(s['overage'])} over). Please send the change order or support:")
+        L += [f"   - {f['ref']}: billed {f['billed_qty']} vs PO {f['po_qty']}, {money(f['amount'])} over." for f in q]; L.append("")
+    sf = [f for f in r["findings"] if f["category"] == "verify_suffix"]
+    if sf:
+        L.append("4) Please confirm these -R2 refs are not re-bills of work already invoiced: " + ", ".join(f["ref"] for f in sf) + ".")
+        L.append("")
+    L += ["Please reply with a corrected invoice or supporting documents. Undisputed lines are not affected by this note.", "", "Thank you,", "Accounts Payable, Riverton Broadband Partners"]
+    return dict(to=TO, subject=f"Invoice {m.get('Invoice No')}: clarification needed on {len(nc)+len(vs)+len(q)} lines", body="\n".join(L))
+
+def _llm(system, user):
+    p = os.getenv("AI_PROVIDER", "mock")
+    if p == "anthropic":
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", method="POST",
+            headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"},
+            data=json.dumps({"model": os.environ["CLAUDE_MODEL"], "max_tokens": 1500, "system": system,
+                             "messages": [{"role": "user", "content": user}]}).encode())
+        return json.load(urllib.request.urlopen(req, timeout=60))["content"][0]["text"]
+    if p == "groq":
+        req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", method="POST",
+            headers={"authorization": "Bearer " + os.environ["GROQ_API_KEY"], "content-type": "application/json"},
+            data=json.dumps({"model": os.environ["GROQ_MODEL"], "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}).encode())
+        return json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]["content"]
+    raise RuntimeError("mock")
+
+def validate(body, r):
+    """Every $ amount in an LLM draft must be a figure the code computed. Otherwise reject."""
+    allowed = {money(f["amount"]) for f in r["findings"]} | {money(v) for k, v in r["summary"].items() if k != "pct_of_invoice"} | {money(r["checks"]["stated_total"])}
+    bad = [a for a in re.findall(r"\$[\d,]+(?:\.\d\d)?", body) if money(a.replace("$", "").replace(",", "")) not in allowed]
+    return bad
+
+def make_draft(r):
+    if os.getenv("AI_PROVIDER", "mock") == "mock": return mock_draft(r)
+    try:
+        system = PROMPT.read_text()
+        out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items()}, findings=facts(r))))
+        j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
+        bad = validate(j["body"], r)
+        if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
+        return dict(to=TO, subject=j["subject"], body=j["body"])
+    except Exception as e:
+        print(f"[warn] LLM draft failed ({e}); using template draft")
+        return mock_draft(r)

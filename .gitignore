@@ -1,0 +1,6 @@
+out/*
+!out/.gitkeep
+data/*.csv
+__pycache__/
+.pytest_cache/
+.env

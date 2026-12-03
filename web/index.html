@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice CLC-26-0342 check</title><script src="config.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4/400.css">
+<style>
+/* Palette follows utility locate-paint colours: orange = telecom/fiber (what is wrong), yellow = check, blue = over scope. */
+:root{--paper:#eceff1;--sheet:#fbfbf9;--ink:#17212b;--mute:#58656f;--rule:#c8cfd5;--fiber:#f25c05;--check:#e3b505;--scope:#2f6db5;--clean:#d3d9de;--ok:#1f6f4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 28px 64px}
+h1{font:600 30px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px;max-width:30ch;letter-spacing:-.01em}
+.lede{margin:0 0 22px;color:var(--mute);max-width:62ch;font-size:16px}
+.who{margin:0 0 26px;color:var(--mute);font-size:14px}
+/* the invoice as one bar: width = dollars */
+.bar{display:flex;gap:2px;height:64px;margin:0}
+.seg{flex:0 1 auto;min-width:2px;border:0;padding:0;background:var(--clean);cursor:pointer;position:relative;transform-origin:left;border-radius:1px}
+.seg:hover,.seg:focus-visible{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
+.seg.hl{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
+.legend{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 0;font-size:14px}
+.legend span{display:inline-flex;gap:8px;align-items:center}.legend i{width:14px;height:14px;display:inline-block}
+.tip{margin:8px 0 0;min-height:22px;font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:44px;margin-top:30px;align-items:start}
+@media(max-width:1020px){.cols{grid-template-columns:1fr}}
+h2{font:600 18px/1.3 "IBM Plex Sans Condensed",sans-serif;margin:0}
+.grp{margin:0 0 30px}
+.grp header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.grp header .sum{font-weight:600;font-variant-numeric:tabular-nums}
+.grp p.why{margin:6px 0 4px;color:var(--mute);max-width:64ch}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.job{width:84px;font-weight:600;font-variant-numeric:tabular-nums}td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;padding-right:0}
+td.site{width:170px;color:var(--mute)}
+tr.hl td{background:#fff3c4}
+.foot{color:var(--mute);max-width:64ch;margin:0}
+/* the email, set as a letter */
+.letter{position:sticky;top:18px;background:var(--sheet);border:1px solid var(--rule);padding:26px 28px 22px;box-shadow:0 1px 0 var(--rule)}
+.letter h2{margin-bottom:12px}
+.to{margin:0 0 4px;color:var(--mute);font-size:14px}
+.letter input.subj{width:100%;border:0;border-bottom:1px solid var(--rule);background:transparent;font:600 16px "IBM Plex Sans Condensed",sans-serif;padding:6px 0;margin-bottom:12px;color:var(--ink)}
+.letter textarea{width:100%;height:340px;border:0;background:transparent;resize:vertical;font:400 15px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);padding:0}
+.letter input:disabled,.letter textarea:disabled{color:var(--mute)}
+.letter input:focus-visible,.letter textarea:focus-visible,button:focus-visible,.read input:focus-visible{outline:3px solid var(--scope);outline-offset:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button.b{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;cursor:pointer;border-radius:2px}
+button.b.main{background:var(--ink);color:#fff}button.b.send{background:var(--ok);border-color:var(--ok);color:#fff}
+button.b:disabled{opacity:.35;cursor:not-allowed}
+.read{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}.read input{width:17px;height:17px}
+.state{margin:14px 0 0;padding-left:12px;border-left:4px solid var(--rule);font-size:14px;min-height:22px}
+.state.ok{border-color:var(--ok)}.state.bad{border-color:var(--fiber)}
+.fine{color:var(--mute);font-size:13px;margin:14px 0 0}
+.trail{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.seg{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleX(0)}}}
+</style></head><body><div class="wrap">
+<h1 id="h1">Reading the invoice…</h1>
+<p class="lede" id="lede"></p>
+<p class="who" id="who"></p>
+<div class="bar" id="bar" role="list" aria-label="Every invoice line, width shows dollars"></div>
+<div class="legend" id="legend"></div><p class="tip" id="tip">Each block is one invoice line. Wider means more money. Select a block to find it in the list.</p>
+<div class="cols"><section id="lists"></section>
+<aside class="letter" aria-label="Email to the subcontractor">
+ <h2>Email to Corridor Line</h2><p class="to">To ap@corridorline.example. Nothing is sent until you approve it.</p>
+ <input class="subj" id="subj" aria-label="Subject" disabled><textarea id="body" aria-label="Email body" disabled></textarea>
+ <div class="acts"><button class="b main" id="mk">Write draft</button><button class="b" id="sv" disabled>Save changes</button></div>
+ <label class="read"><input type="checkbox" id="read" disabled> I have read this email</label>
+ <div class="acts"><button class="b" id="ap" disabled>Approve</button><button class="b send" id="send" disabled>Send email</button></div>
+ <p class="state" id="state">Press Write draft to prepare the email.</p>
+ <p class="fine">The AI only writes drafts. Your approval covers this exact text, so any edit needs a new approval.</p>
+ <ul class="trail" id="log"></ul></aside></div></div>
+<script>
+const $=id=>document.getElementById(id),A=window.API_BASE,T=window.ACCESS_TOKEN||"";
+const M=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const api=async(p,b)=>{const r=await fetch(A+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Access-Token":T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw j;return j};
+const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:"var(--scope)"};
+const GROUPS=[["not_complete","Billed, but Sitetracker does not show the work as done","Ask for a corrected invoice or proof the work was finished."],
+ ["verify_status","Sitetracker disagrees with itself","These jobs say In Progress but carry a completion date. Ask the field team before asking the vendor."],
+ ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."]];
+let D=null;
+const state=(t,c="")=>{$("state").textContent=t;$("state").className="state "+c};
+async function boot(){
+ const r=await api("/api/analysis"),s=r.summary,tot=+r.checks.stated_total;
+ $("h1").textContent=`${M(s.total_at_risk)} of this ${M(tot)} invoice should not be paid as billed.`;
+ $("lede").textContent=`Corridor Line billed ${M(s.dispute)} on jobs Sitetracker does not show as complete. Another ${M(s.verify)} needs a field check, and three lines run past the purchase order by ${M(s.overage)}.`;
+ $("who").textContent=`Invoice ${r.meta["Invoice No"]} against ${r.meta["PO Reference"]}, billed to ${r.meta["Bill To"]||"Riverton Broadband Partners"}. The line total adds up to the stated total.`;
+ const byJob={};r.findings.forEach(f=>{if(COL[f.category])(byJob[f.job]=byJob[f.job]||[]).push(f)});
+ $("bar").innerHTML=r.lines.map(l=>{const fs=byJob[l.job]||[];const st=fs.find(f=>f.category!="qty_over_po");const ov=fs.find(f=>f.category=="qty_over_po");
+  let bg=st?COL[st.category]:"var(--clean)";if(!st&&ov){const p=100-100*ov.amount/l.total;bg=`linear-gradient(90deg,var(--clean) ${p}%,var(--scope) ${p}%)`}
+  return `<button class="seg" data-ref="${l.ref}" style="flex-basis:${100*l.total/tot}%;background:${bg}" aria-label="${l.ref}, ${M(l.total)}"></button>`}).join("");
+ $("legend").innerHTML=`<span><i style="background:var(--fiber)"></i>Not done</span><span><i style="background:var(--check)"></i>Needs a field check</span><span><i style="background:var(--scope)"></i>Over the PO</span><span><i style="background:var(--clean)"></i>No issue found</span>`;
+ const L=Object.fromEntries(r.lines.map(l=>[l.ref,l]));
+ $("bar").onclick=e=>{const b=e.target.closest(".seg");if(b)pick(b.dataset.ref)};
+ $("bar").onmouseover=e=>{const b=e.target.closest(".seg");if(!b)return;const l=L[b.dataset.ref],f=r.findings.find(f=>f.ref==l.ref&&COL[f.category]);$("tip").textContent=`${l.ref}  ${M(l.total)}${f?"  "+f.why:"  No issue found."}`};
+ $("lists").innerHTML=GROUPS.map(([k,t,w])=>{const fs=r.findings.filter(f=>f.category==k).sort((a,b)=>b.amount-a.amount);if(!fs.length)return"";
+  return `<div class="grp"><header><h2>${t}</h2><span class="sum">${M(fs.reduce((a,f)=>a+ +f.amount,0))}</span></header><p class="why">${w}</p><table>`+
+  fs.map(f=>`<tr data-ref="${f.ref}"><td class="job">${f.ref}</td><td class="site">${f.location}</td><td>${f.why}</td><td class="amt">${M(f.amount)}</td></tr>`).join("")+`</table></div>`}).join("")+
+  `<p class="foot">${r.findings.filter(f=>f.category=="verify_suffix").length} lines carry an -R2 suffix (${r.findings.filter(f=>f.category=="verify_suffix").map(f=>f.ref).join(", ")}). They may be re-bills. The email asks Corridor Line to confirm, and does not accuse.</p>`;
+ refreshLog();
+}
+function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+ document.querySelectorAll(`[data-ref="${ref}"]`).forEach(e=>e.classList.add("hl"));
+ const row=document.querySelector(`tr[data-ref="${ref}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
+function setDraft(x){D=x;$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv","read"])$(i).disabled=false;$("read").checked=false;$("ap").disabled=true;$("send").disabled=true}
+const fail=e=>state(e.reason||e.error||"Request failed. Check that the API is running.","bad");
+$("mk").onclick=async()=>{try{setDraft(await api("/api/draft",{}));state(`Draft ready (${D.hash}). Read it, then approve.`);refreshLog()}catch(e){fail(e)}};
+$("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value}));state(`Changes saved (${D.hash}). Earlier approval no longer applies.`);refreshLog()}catch(e){fail(e)}};
+$("read").onchange=()=>$("ap").disabled=!$("read").checked;
+$("ap").onclick=async()=>{try{await api("/api/approve",{draft_id:D.draft_id,hash:D.hash});$("send").disabled=false;state(`Approved (${D.hash}). You can send it now.`,"ok");refreshLog()}catch(e){fail(e)}};
+$("send").onclick=async()=>{try{const r=await api("/api/send",{draft_id:D.draft_id});$("send").disabled=true;$("ap").disabled=true;state(`Sent. Message ${r.message_id}. This is a test stub, so no real email left.`,"ok");refreshLog()}catch(e){fail(e)}};
+boot().catch(e=>{$("h1").textContent="Cannot reach the API";$("lede").textContent=`Check that the backend is running at ${A}. ${e.error||""}`});
+</script></body></html>
