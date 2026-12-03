@@ -4,9 +4,10 @@ import json, os
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from agent.recon import reconcile
-from agent.draft import make_draft
+from agent.draft import make_draft_meta
 from agent.gate import Gate, Blocked, digest
 
+SRC = {}   # draft id -> how it was written (template / ai / fallback)
 GATE = Gate(os.path.join(os.path.dirname(__file__), "out", "send_log.jsonl"))
 ORIGIN = os.getenv("ALLOWED_ORIGIN", "*")          # set to your Netlify URL in production
 TOKEN = os.getenv("ACCESS_TOKEN", "")               # optional shared password
@@ -41,7 +42,7 @@ class H(BaseHTTPRequestHandler):
             r = reconcile(); r["lines"] = [dict(ref=i["raw_ref"], job=i["job"], total=i["total"]) for i in r.pop("items")]
             return self._out(200, r)
         if self.path == "/api/drafts":
-            return self._out(200, GATE.list())
+            return self._out(200, [dict(x, source=SRC.get(x["draft_id"])) for x in GATE.list()])
         if self.path == "/api/log":
             p = GATE.log
             return self._out(200, [json.loads(l) for l in open(p)][-20:] if p.exists() else [])
@@ -52,8 +53,8 @@ class H(BaseHTTPRequestHandler):
         b = json.loads(self.rfile.read(n) or b"{}")
         try:
             if self.path == "/api/draft":
-                d = make_draft(reconcile()); s = GATE.submit(**d)
-                return self._out(200, dict(draft=d, **s))
+                d, meta = make_draft_meta(reconcile()); s = GATE.submit(**d); SRC[s["draft_id"]] = meta
+                return self._out(200, dict(draft=d, source=meta, **s))
             did = b.get("draft_id", "")
             if self.path == "/api/edit":
                 GATE.edit(did, subject=b["subject"], body=b["body"]); d = GATE.get(did)

@@ -39,13 +39,13 @@ tr.hl td{background:#fff3c4}
 .letter h2{margin-bottom:12px}
 .to{margin:0 0 4px;color:var(--mute);font-size:14px}
 .letter input.subj{width:100%;border:0;border-bottom:1px solid var(--rule);background:transparent;font:600 16px "IBM Plex Sans Condensed",sans-serif;padding:6px 0;margin-bottom:12px;color:var(--ink)}
-.letter textarea{width:100%;height:340px;border:0;background:transparent;resize:vertical;font:400 15px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);padding:0}
+.letter textarea{width:100%;height:420px;border:0;background:transparent;resize:vertical;font:400 15px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);padding:0}
 .letter input:disabled,.letter textarea:disabled{color:var(--mute)}
 .letter input:focus-visible,.letter textarea:focus-visible,button:focus-visible,.read input:focus-visible{outline:3px solid var(--scope);outline-offset:2px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 button.b{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;cursor:pointer;border-radius:2px}
 button.b.main{background:var(--ink);color:#fff}button.b.send{background:var(--ok);border-color:var(--ok);color:#fff}
-a.b{text-decoration:none;display:inline-block}a.b[hidden]{display:none}
+a.b{text-decoration:none;display:inline-block;border:1px solid var(--ink);color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;border-radius:2px}a.b:hover{background:var(--ink);color:#fff}a.b[hidden]{display:none}
 button.b:disabled{opacity:.35;cursor:not-allowed}
 .read{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}.read input{width:17px;height:17px}
 .state{margin:14px 0 0;padding-left:12px;border-left:4px solid var(--rule);font-size:14px;min-height:22px}
@@ -53,6 +53,13 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
 .fine{color:var(--mute);font-size:13px;margin:14px 0 0}
 .trail{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:no-preference){.seg{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleX(0)}}}
+.top{display:flex;gap:26px;align-items:baseline;max-width:1240px;margin:0 auto;padding:14px 28px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+.top .brand{font-weight:600;margin-right:auto}.top .brand i{font-style:normal;font-weight:400;color:var(--mute);margin-left:8px}
+.top a{color:var(--mute);text-decoration:none;padding:0 0 10px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.top .cnt{display:inline-block;margin-left:6px;padding:0 7px;background:var(--check);color:var(--ink);font-size:12px;font-weight:600;border-radius:9px}
+.top .cnt[hidden]{display:none}
+.src{margin:6px 0 0;font-size:13px;color:var(--mute)}.src.fallback{color:#9a3d00}
 </style></head><body><div class="wrap">
 <h1 id="h1">Reading the invoice…</h1>
 <p class="lede" id="lede"></p>
@@ -64,6 +71,7 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
  <h2>Email to Corridor Line</h2><p class="to">To ap@corridorline.example. It goes to an approver first. Nothing is sent from this page.</p>
  <input class="subj" id="subj" aria-label="Subject" disabled><textarea id="body" aria-label="Email body" disabled></textarea>
  <div class="acts"><button class="b main" id="mk">Write draft</button><button class="b" id="sv" disabled>Save changes</button></div>
+ <p class="src" id="src"></p>
  <p class="state" id="state">Press Write draft to prepare the email.</p>
  <p class="acts"><a class="b link" id="go" href="approve.html" target="_blank" rel="noopener" hidden>Open the approval page</a></p>
  <p class="fine">The AI only writes drafts. Someone else approves them on a separate page, and the approval covers this exact text, so any edit needs a new approval.</p>
@@ -101,8 +109,8 @@ function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remov
  document.querySelectorAll(`[data-ref="${ref}"]`).forEach(e=>e.classList.add("hl"));
  const row=document.querySelector(`tr[data-ref="${ref}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected",blocked:"Blocked"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
-function setDraft(x){D=x;$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv"])$(i).disabled=false;$("go").hidden=false;last=""}
-const fail=e=>state(e.reason||e.error||"Request failed. Check that the API is running.","bad");
+function setDraft(x){D=x;if(x.source){$("src").textContent=x.source.text;$("src").className="src "+x.source.kind}$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv"])$(i).disabled=false;$("go").hidden=false;last=""}
+const fail=e=>state(explain(e),"bad");
 $("mk").onclick=async()=>{try{setDraft(await api("/api/draft",{}));state(`Draft ready (${D.hash}). Waiting for the approver.`);refreshLog()}catch(e){fail(e)}};
 $("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value}));state(`Changes saved (${D.hash}). Earlier approval no longer applies.`);last="";refreshLog()}catch(e){fail(e)}};
 async function poll(){if(!D)return;try{const x=(await api("/api/drafts")).find(d=>d.draft_id==D.draft_id);let t,c="";
@@ -112,5 +120,5 @@ async function poll(){if(!D)return;try{const x=(await api("/api/drafts")).find(d
  else t=`Draft ready (${x.hash}). Waiting for the approver.`;
  if(t!==last){last=t;state(t,c);refreshLog()}}catch(e){}}
 setInterval(poll,2000);
-boot().catch(e=>{$("h1").textContent="Cannot reach the API";$("lede").textContent=e.error?e.error:`Check that the backend is running at ${A}, then reload.`});
-</script></body></html>
+boot().catch(e=>{$("h1").textContent="Cannot load the analysis";$("lede").textContent=explain(e)});
+</script><script src="nav.js"></script></body></html>

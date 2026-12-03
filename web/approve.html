@@ -33,6 +33,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--scope);outline-
 .trail{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .empty{padding:34px 0;color:var(--mute)}
 a{color:var(--scope)}
+.top{display:flex;gap:26px;align-items:baseline;max-width:1240px;margin:0 auto;padding:14px 28px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+.top .brand{font-weight:600;margin-right:auto}.top .brand i{font-style:normal;font-weight:400;color:var(--mute);margin-left:8px}
+.top a{color:var(--mute);text-decoration:none;padding:0 0 10px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.top .cnt{display:inline-block;margin-left:6px;padding:0 7px;background:var(--check);color:var(--ink);font-size:12px;font-weight:600;border-radius:9px}
+.top .cnt[hidden]{display:none}
+.src{margin:6px 0 0;font-size:13px;color:var(--mute)}.src.fallback{color:#9a3d00}
+.top{max-width:860px}
 </style></head><body><div class="wrap">
 <p class="tag">Approver view</p>
 <h1>Review before anything is sent</h1>
@@ -61,19 +69,19 @@ function paint(d){            // rebuild the card only when the text or status c
  if(!d){$("lede").textContent="Nothing is waiting. Write a draft on the analysis page first.";$("slot").innerHTML=`<p class="empty">No drafts yet. <a href="index.html">Go to the analysis page</a>.</p>`;return}
  $("lede").textContent=d.status=="sent"?"This email has been sent.":"Read the email below. Your approval covers this exact text. If the writer changes one character, you approve again.";
  const done=d.status=="sent";
- $("slot").innerHTML=`<section class="letter" aria-label="Draft email"><div class="meta"><span>To</span><b>${esc(d.to)}</b><span>Subject</span><b>${esc(d.subject)}</b><span>Status</span><span><span class="badge ${d.status}">${d.status=="pending"?"Waiting for approval":d.status}</span> &nbsp;code ${d.hash}</span></div>
+ $("slot").innerHTML=`<section class="letter" aria-label="Draft email"><div class="meta"><span>To</span><b>${esc(d.to)}</b><span>Subject</span><b>${esc(d.subject)}</b><span>Status</span><span><span class="badge ${d.status}">${d.status=="pending"?"Waiting for approval":d.status}</span> &nbsp;code ${d.hash}</span>${d.source?`<span>Written</span><span class="src ${d.source.kind}" style="margin:0">${esc(d.source.text)}</span>`:""}</div>
  <pre class="msg" tabindex="0">${esc(d.body)}</pre>
  <label class="read"><input type="checkbox" id="rd" ${d.status!="pending"?"disabled":""}> I have read this email</label>
  <div class="acts"><button class="b main" id="ap" disabled>Approve</button><button class="b send" id="sd" ${d.status=="approved"?"":"disabled"}>Send email</button><button class="b" id="rj" ${done?"disabled":""}>Reject</button></div>
  <p class="state ${msgc}" id="st">${esc(msg||(d.status=="approved"?"Approved. Press Send email when you are ready.":d.status=="sent"?`Sent. Message ${d.message_id}. This is a test stub, so no real email left.`:"Nothing is sent until you approve."))}</p>
  <p class="fine">The AI only writes drafts. It has no way to approve or send. Only the buttons on this page do, and only for the exact text above.</p></section>`;
  const rd=$("rd");if(rd)rd.onchange=()=>$("ap").disabled=!rd.checked;
- $("ap").onclick=async()=>{try{await api("/api/approve",{draft_id:d.draft_id,hash:d.hash});say(`Approved (${d.hash}). You can send it now.`,"ok");paint.key="";load()}catch(e){say(e.reason||e.error||"Request failed.","bad")}};
- $("sd").onclick=async()=>{try{const r=await api("/api/send",{draft_id:d.draft_id});say(`Sent. Message ${r.message_id}. This is a test stub, so no real email left.`,"ok");paint.key="";load()}catch(e){say(e.reason||e.error||"Request failed.","bad")}};
- $("rj").onclick=async()=>{try{await api("/api/reject",{draft_id:d.draft_id});say("Rejected. Nothing was sent.","bad");paint.key="";load()}catch(e){say(e.reason||e.error||"Request failed.","bad")}};
+ $("ap").onclick=async()=>{try{await api("/api/approve",{draft_id:d.draft_id,hash:d.hash});say(`Approved (${d.hash}). You can send it now.`,"ok");paint.key="";load()}catch(e){say(explain(e),"bad")}};
+ $("sd").onclick=async()=>{try{const r=await api("/api/send",{draft_id:d.draft_id});say(`Sent. Message ${r.message_id}. This is a test stub, so no real email left.`,"ok");paint.key="";load()}catch(e){say(explain(e),"bad")}};
+ $("rj").onclick=async()=>{try{await api("/api/reject",{draft_id:d.draft_id});say("Rejected. Nothing was sent.","bad");paint.key="";load()}catch(e){say(explain(e),"bad")}};
 }
 async function log(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-5).map(x=>`<li>${NAMES[x.event]||x.event} (${x.hash||x.draft})${x.reason?" – "+esc(x.reason):""}</li>`).join("")}catch(e){}}
 async function load(){try{const l=await api("/api/drafts");const d=l.length?l[l.length-1]:null;if(d&&cur&&d.draft_id!=cur){msg="";msgc=""}cur=d?d.draft_id:null;paint(d);log()}
- catch(e){$("lede").textContent=e.error||`Cannot reach the API at ${A}. Start it with npm run dev, then reload.`}}
+ catch(e){$("lede").textContent=explain(e)}}
 figures();load();setInterval(load,2000);
-</script></body></html>
+</script><script src="nav.js"></script></body></html>

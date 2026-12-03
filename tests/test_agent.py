@@ -2,7 +2,7 @@ import io, pytest
 from decimal import Decimal as D
 from agent.recon import reconcile, norm_ref
 from agent.gate import Gate, Blocked, digest
-from agent.draft import mock_draft, validate, load_env
+from agent.draft import mock_draft, validate, load_env, make_draft_meta
 
 @pytest.fixture(scope="module")
 def r(): return reconcile()
@@ -102,3 +102,10 @@ def test_env_loader(tmp_path, monkeypatch):
     import os
     assert os.environ["AI_PROVIDER"] == "groq" and os.environ["GROQ_API_KEY"] == "abc123"
     assert "GROQ_MODEL" not in os.environ and os.environ["KEEP"] == "from_shell"
+
+
+def test_draft_source_is_never_hidden(r, monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "mock")
+    d, src = make_draft_meta(r); assert src["kind"] == "template" and d["to"] == "ap@corridorline.example"
+    monkeypatch.setenv("AI_PROVIDER", "groq"); monkeypatch.delenv("GROQ_API_KEY", raising=False)   # no key: must fall back, and say so
+    d, src = make_draft_meta(r); assert src["kind"] == "fallback" and "GROQ_API_KEY" in src["text"] and d["body"]

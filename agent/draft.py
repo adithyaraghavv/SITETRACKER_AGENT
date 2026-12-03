@@ -67,15 +67,20 @@ def validate(body, r):
     bad = [a for a in re.findall(r"\$[\d,]+(?:\.\d\d)?", body) if money(a.replace("$", "").replace(",", "")) not in allowed]
     return bad
 
-def make_draft(r):
-    if os.getenv("AI_PROVIDER", "mock") == "mock": return mock_draft(r)
+def make_draft_meta(r):
+    """Returns (draft, source). source tells the person how the draft was written, so a silent fallback is never hidden."""
+    prov = os.getenv("AI_PROVIDER", "mock")
+    if prov == "mock": return mock_draft(r), dict(kind="template", text="Template draft. No AI was used.")
     try:
         system = PROMPT.read_text()
         out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items()}, findings=facts(r))))
         j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
         bad = validate(j["body"], r)
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
-        return dict(to=TO, subject=j["subject"], body=j["body"])
+        return dict(to=TO, subject=j["subject"], body=j["body"]), dict(kind="ai", text=f"Written by AI ({prov}). Every dollar figure was checked against the code's numbers.")
     except Exception as e:
         print(f"[warn] LLM draft failed ({e}); using template draft")
-        return mock_draft(r)
+        why = f"{e.args[0]} is not set. Add it to .env and restart." if isinstance(e, KeyError) else str(e)[:140]
+        return mock_draft(r), dict(kind="fallback", text=f"The AI draft was rejected, so this is the template draft. Reason: {why}")
+
+def make_draft(r): return make_draft_meta(r)[0]
