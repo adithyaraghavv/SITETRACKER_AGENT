@@ -25,12 +25,12 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 Total at risk $56,178.00 (32.5%): not complete $40,052.00 (8 lines), status vs dates conflict $10,472.50 (04433, 04434), over PO $5,653.50 (04435, 04436, 04437). Six -R2 refs to confirm. Line sum equals stated total. Plan: pay now $113,006.00 + confirm first $3,745.50 (-R2 lines not already held) + hold $56,178.00 = $172,929.50. `/api/export.csv` downloads the 17-row dispute list.
 
 ## Status
-Done: recon, gate, tests, API, web UI (redesign), npm run dev, repo pushed.
-Not verified: fonts and the top bar fit on Adi's screen; real-LLM mode never run (no key was available); nothing deployed.
+Done: recon, gate, tests, API, two-page web UI (analyst + approver), plan strip, CSV export, npm run dev, repo pushed. Real-LLM mode verified on Adi's machine with Groq openai/gpt-oss-120b (eval: 10 of 10 drafts passed every check). Fonts and layout confirmed on his screen.
+Not done: nothing deployed (deliberate: confidential data); video not recorded; not yet submitted.
 
 ## Next, in order
 1. Look at the page, fix any layout issue (the invoice bar must fit the width).
-2. Run real-LLM mode once with Adi's Groq key (set AI_PROVIDER, GROQ_API_KEY, GROQ_MODEL in `.env`); confirm `validate()` fallback works.
-3. Deploy: backend (Python, `python3 server.py`, Procfile present) to Railway or Render with ALLOWED_ORIGIN and ACCESS_TOKEN; frontend `web/` to Netlify (CLI from Adi's laptop); set `web/config.js` to the backend URL. Single backend instance (drafts are in memory).
+2. (Done) Real-LLM mode run with Groq; validate() and the other draft guards confirmed.
+3. Deploy (probably skip: confidential data, brief says local is fine): backend (Python, `python3 server.py`, Procfile present) to Railway or Render with ALLOWED_ORIGIN and ACCESS_TOKEN; frontend `web/` to Netlify (CLI from Adi's laptop); set `web/config.js` to the backend URL. Single backend instance (drafts are in memory).
 4. Optional: tool-calling agent loop (LLM picks tools, only `submit_draft` exposed). Only if time allows; the brief allows "a Python script with an LLM call".
 5. Adi records a 5-minute video using `DEMO_SCRIPT.md`, then submits.
