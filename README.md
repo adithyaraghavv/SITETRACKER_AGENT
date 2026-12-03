@@ -29,7 +29,13 @@ frontend on Netlify (publish dir `web`), edit `web/config.js` with the backend U
 Note: the backend keeps drafts in memory. Run a single instance.
 
 ## Data
-The three exercise CSVs are Sitetracker's confidential files and are not in this repo. Copy them into `data/` with their original names, then run.
+The three exercise CSVs are marked Confidential by Sitetracker, so they are not in this repo. Before running, copy them from the exercise zip (`AI Demo Engineer Exercise.zip`) into `data/` with these exact names:
+
+    data/CorridorLine_Invoice_MAR2026.csv
+    data/sitetracker_jobs_export.csv
+    data/sitetracker_po_lines_export.csv
+
+Without them the tests and the app fail with `FileNotFoundError`.
 
 ## One command (needs Node and Python)
     npm run dev      # starts the API on 8000 and the web page on 5173, then open http://127.0.0.1:5173
