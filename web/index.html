@@ -107,5 +107,5 @@ $("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_i
 $("read").onchange=()=>$("ap").disabled=!$("read").checked;
 $("ap").onclick=async()=>{try{await api("/api/approve",{draft_id:D.draft_id,hash:D.hash});$("send").disabled=false;state(`Approved (${D.hash}). You can send it now.`,"ok");refreshLog()}catch(e){fail(e)}};
 $("send").onclick=async()=>{try{const r=await api("/api/send",{draft_id:D.draft_id});$("send").disabled=true;$("ap").disabled=true;state(`Sent. Message ${r.message_id}. This is a test stub, so no real email left.`,"ok");refreshLog()}catch(e){fail(e)}};
-boot().catch(e=>{$("h1").textContent="Cannot reach the API";$("lede").textContent=`Check that the backend is running at ${A}. ${e.error||""}`});
+boot().catch(e=>{$("h1").textContent="Cannot reach the API";$("lede").textContent=e.error?e.error:`Check that the backend is running at ${A}, then reload.`});
 </script></body></html>

@@ -31,6 +31,10 @@ class H(BaseHTTPRequestHandler):
             self._out(401, {"error": "access token required"}); return False
         return True
     def do_GET(self):
+        try: self._get()
+        except FileNotFoundError as e: self._out(500, {"error": f"Missing data file: {os.path.basename(str(e.filename))}. Put the three CSVs in the data folder."})
+        except Exception as e: self._out(500, {"error": f"{type(e).__name__}: {e}"})
+    def _get(self):
         if self.path == "/health": return self._out(200, {"ok": True})
         if not self._auth(): return
         if self.path == "/api/analysis":
