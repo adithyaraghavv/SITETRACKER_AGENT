@@ -6,6 +6,19 @@ from .recon import money
 PROMPT = (Path(__file__).resolve().parent.parent / "prompts" / "system_prompt.txt")
 TO = "ap@corridorline.example"
 
+def load_env(path):
+    """Tiny .env reader (standard library only). Real environment variables win; blank values are ignored."""
+    path = Path(path)
+    if not path.exists(): return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line: continue
+        k, v = line.split("=", 1)
+        v = re.split(r"\s+#", v.strip(), maxsplit=1)[0].strip().strip('"').strip("'")
+        if k.strip() and v: os.environ.setdefault(k.strip(), v)
+
+load_env(Path(__file__).resolve().parent.parent / ".env")
+
 def facts(r):
     return [dict(ref=f["ref"], site=f["location"], category=f["category"], amount=str(f["amount"]), why=f["why"])
             for f in r["findings"] if f["category"] in ("not_complete", "verify_status", "qty_over_po", "verify_suffix")]

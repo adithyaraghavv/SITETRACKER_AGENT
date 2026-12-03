@@ -2,7 +2,7 @@ import io, pytest
 from decimal import Decimal as D
 from agent.recon import reconcile, norm_ref
 from agent.gate import Gate, Blocked, digest
-from agent.draft import mock_draft, validate
+from agent.draft import mock_draft, validate, load_env
 
 @pytest.fixture(scope="module")
 def r(): return reconcile()
@@ -90,3 +90,15 @@ def test_agent_code_has_no_send_path():
 def test_validator_catches_invented_numbers(r):
     assert validate("We dispute $1,234.56", r) == ["$1,234.56"]
     assert validate("We dispute $15,000.00 on 04429", r) == []
+
+
+def test_env_loader(tmp_path, monkeypatch):
+    f = tmp_path / ".env"
+    f.write_text('AI_PROVIDER=groq        # mock | anthropic | groq\nGROQ_API_KEY="abc123"\nGROQ_MODEL=\nKEEP=from_file\n# comment\n')
+    for k in ("AI_PROVIDER", "GROQ_API_KEY", "GROQ_MODEL"):
+        monkeypatch.setenv(k, "x"); monkeypatch.delenv(k)   # registers cleanup so nothing leaks into other tests
+    monkeypatch.setenv("KEEP", "from_shell")
+    load_env(f)
+    import os
+    assert os.environ["AI_PROVIDER"] == "groq" and os.environ["GROQ_API_KEY"] == "abc123"
+    assert "GROQ_MODEL" not in os.environ and os.environ["KEEP"] == "from_shell"

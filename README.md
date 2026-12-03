@@ -3,10 +3,10 @@
 Run (Python 3.10+, no installs needed):
 
     python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 15 tests
+    python3 -m pytest -q tests    # 16 tests
 
 Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
-Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example`, set `AI_PROVIDER` and the key/model, export them.
+Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example` to `.env` (git-ignored, read automatically), set `AI_PROVIDER` (groq or anthropic) and the key and model, then restart the server.
 
 ## What happens
 1. Code reads the 3 exports, cleans job refs ("04401", "4432-R2"), joins invoice, jobs and PO lines.
