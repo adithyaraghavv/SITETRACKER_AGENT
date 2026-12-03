@@ -23,7 +23,7 @@ Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.exampl
 
 ## Web app (backend + frontend)
 Backend (Python standard library only, nothing to install): `python3 server.py` (port 8000, or `PORT`).
-Frontend: static files in `web/`. Open with `cd web && python3 -m http.server 5173`, then http://localhost:5173.
+Frontend: static files in `web/`. Open with `cd web && python3 -m http.server 5173`, then http://127.0.0.1:5173.
 Deploy: backend on Railway/Render (start command `python3 server.py`, set `ALLOWED_ORIGIN` to your Netlify URL and optionally `ACCESS_TOKEN`);
 frontend on Netlify (publish dir `web`), edit `web/config.js` with the backend URL (and the same token).
 Note: the backend keeps drafts in memory. Run a single instance.
