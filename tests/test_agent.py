@@ -124,3 +124,12 @@ def test_llm_request_has_user_agent_and_error_shows_provider_message(monkeypatch
     def deny(req, timeout=0): raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"error code: 1010"))
     monkeypatch.setattr(urllib.request, "urlopen", deny)
     with pytest.raises(RuntimeError, match="403 from api.groq.com: error code: 1010"): draft._llm("s", "u")
+
+
+def test_markdown_is_stripped_from_ai_draft(r, monkeypatch):
+    import json
+    from agent import draft
+    monkeypatch.setenv("AI_PROVIDER", "groq")
+    monkeypatch.setattr(draft, "_llm", lambda system, user: json.dumps({"subject": "**Query** on CLC-26-0342", "body": "**1. Items**\n- 04429: $15,000.00"}))
+    d, src = draft.make_draft_meta(r)
+    assert src["kind"] == "ai" and "*" not in d["body"] and "*" not in d["subject"] and "$15,000.00" in d["body"]

@@ -81,6 +81,7 @@ def make_draft_meta(r):
         system = PROMPT.read_text()
         out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items()}, findings=facts(r))))
         j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
+        j["body"], j["subject"] = (re.sub(r"\*\*|__|^#+\s*", "", j[k], flags=re.M).strip() for k in ("body", "subject"))   # no markdown in an email
         bad = validate(j["body"], r)
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
         return dict(to=TO, subject=j["subject"], body=j["body"]), dict(kind="ai", text=f"Written by AI ({prov}). Every dollar figure was checked against the code's numbers.")
