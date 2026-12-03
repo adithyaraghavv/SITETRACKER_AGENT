@@ -14,7 +14,7 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 4. Never accuse the vendor of fraud. Suffix refs (-R2) and status/date conflicts are "verify", not "dispute".
 5. The three Sitetracker CSVs are confidential. They stay in `data/` and are git-ignored. The repo is public.
 6. No secrets in code. `.env` only. Do not install third-party packages or tools without asking Adi first. Current code is standard library only.
-7. Run `python -m pytest -q tests` (25 tests) before saying anything works. Verify by running it, not by reading it.
+7. Run `python -m pytest -q tests` (26 tests) before saying anything works. Verify by running it, not by reading it.
 
 ## Layout
 - `agent/recon.py` reconcile and compute; `report.py` markdown; `draft.py` email (mock template or LLM via AI_PROVIDER mock|anthropic|groq; model names from env); `gate.py` approval gate; `cli.py` terminal flow; `models.py` list Groq models; `eval_drafts.py` measures the AI drafter (`python -m agent.eval_drafts 10`).

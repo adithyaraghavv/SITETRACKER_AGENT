@@ -1,5 +1,5 @@
 """Drafting. Mock = template. Real LLM (AI_PROVIDER=anthropic|groq) writes the prose, then code checks it."""
-import json, os, re, urllib.error, urllib.parse, urllib.request
+import json, os, re, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from .recon import money
 
@@ -65,12 +65,22 @@ def mock_draft(r):
 
 UA = "invoice-agent/1.0"   # Groq is behind Cloudflare, which blocks the default Python-urllib user agent with a 403
 
-def _post(url, headers, payload):
+class RateLimited(RuntimeError):
+    def __init__(self, msg, wait): super().__init__(msg); self.wait = wait
+
+def _post(url, headers, payload, _retry=True):
     req = urllib.request.Request(url, method="POST", data=json.dumps(payload).encode(), headers={**headers, "content-type": "application/json", "user-agent": UA})
     try:
         return json.load(urllib.request.urlopen(req, timeout=60))
     except urllib.error.HTTPError as e:   # show the provider's own message, never the key
-        raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlparse(url).netloc}: {e.read().decode('utf-8', 'replace')[:200]}") from None
+        body = e.read().decode("utf-8", "replace")
+        if e.code == 429:                 # free tiers allow only a few thousand tokens a minute: wait as told, retry once
+            m = re.search(r"try again in ([\d.]+)(ms|s)", body)
+            wait = float(e.headers.get("retry-after") or (float(m.group(1)) / (1000 if m.group(2) == "ms" else 1) if m else 20))
+            if _retry and wait <= 30:
+                time.sleep(wait + 1); return _post(url, headers, payload, False)
+            raise RateLimited(f"The provider's tokens-per-minute limit was hit. Wait about {int(wait) + 1} seconds and try again.", wait) from None
+        raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlparse(url).netloc}: {body[:200]}") from None
 
 def _llm(system, user):
     p = os.getenv("AI_PROVIDER", "mock")
@@ -104,6 +114,9 @@ def make_draft_meta(r):
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
         if (problems := check_draft(j, r)): raise ValueError("; ".join(problems))
         return dict(to=TO, subject=j["subject"], body=j["body"]), dict(kind="ai", text=f"Written by AI ({prov}). Every dollar figure was checked against the code's numbers.")
+    except RateLimited as e:
+        print(f"[warn] LLM rate limited ({e}); using template draft")
+        return mock_draft(r), dict(kind="rate_limited", text=f"The AI is rate limited right now, so this is the template draft. {e}")
     except Exception as e:
         print(f"[warn] LLM draft failed ({e}); using template draft")
         why = f"{e.args[0]} is not set. Add it to .env and restart." if isinstance(e, KeyError) else str(e)[:140]

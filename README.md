@@ -3,7 +3,7 @@
 Run (Python 3.10+, no installs needed):
 
     python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 25 tests
+    python3 -m pytest -q tests    # 26 tests
 
 Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
 Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example` to `.env` (git-ignored, read automatically), set `AI_PROVIDER` (groq or anthropic) and the key and model, then restart the server.
@@ -24,7 +24,7 @@ Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.exampl
 ## Extras
 - Page headline gives a plan: pay now $113,006.00, confirm first $3,745.50, hold $56,178.00. **Download dispute list (CSV)** gives the VP the 17 lines to action.
 - `python -m agent.models` lists the chat models your Groq key can use.
-- `python -m agent.eval_drafts 10` runs the AI drafter 10 times and reports how many passed every check and why the rest fell back (needs `AI_PROVIDER=groq`). Writes `out/eval_drafts.md`.
+- `python -m agent.eval_drafts 10` runs the AI drafter 10 times, 22 seconds apart (free tiers allow about 3 drafts a minute), and reports how many passed every check, how many a check rejected and why, and how many were just rate limited. Needs `AI_PROVIDER=groq`. Writes `out/eval_drafts.md`. Takes about 4 minutes.
 
 ## Web app: two pages (the main flow)
 Run `npm run dev`, then open two tabs:

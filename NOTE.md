@@ -18,6 +18,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
   - My model name no longer existed (HTTP 404). I listed the models my key can use and switched to `openai/gpt-oss-120b`.
   - The model wrote markdown (`**bold**`) in a plain-text email. The prompt now forbids it, and code strips it.
   - The model wrote "($0)" for the -R2 lines, because the code had passed it a zero. Zero is no longer an allowed figure, and -R2 lines carry no amount.
+  - My first eval run hit Groq's free-tier limit (HTTP 429, 8,000 tokens a minute): 7 of 10 drafts failed for that reason, not quality. The drafter now waits as the provider says and retries once, and the eval paces itself and counts rate-limited runs separately.
   - The model left "[Your Name]" in the sign-off. A draft with a placeholder is now rejected and falls back to the template.
 - The page always shows how a draft was written (template, AI with figures checked, or fell back and why). A fallback is never silent.
 
@@ -43,7 +44,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - The email wording can come from a Groq model (`openai/gpt-oss-120b`). It only writes wording. Every dollar figure comes from the code.
 - How I checked it:
   - I recomputed the totals in a separate script that uses only the csv module and none of the agent's code. Line sum = $172,929.50 = stated total; not complete $40,052.00 (8 lines); conflict $10,472.50; over PO $5,653.50; at risk $56,178.00.
-  - 25 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
+  - 26 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
   - A check that an AI draft may only contain dollar figures the code computed (zero is not one), has no placeholder, no markdown, no accusing words, and does not drop any flagged line. Our payment plan is never given to the model.
   - `python -m agent.eval_drafts` runs the drafter many times and reports the pass rate and why the rest fell back.
   - I ran the real Groq model end to end and read the draft against the page: amounts, status wording, and no fraud language.

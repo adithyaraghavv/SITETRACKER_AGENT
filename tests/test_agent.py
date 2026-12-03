@@ -169,10 +169,10 @@ def test_draft_that_drops_a_line_or_accuses_is_rejected(r, monkeypatch):
 
 def test_eval_summary_counts_fallbacks():
     from agent import eval_drafts as ev
-    fake = iter([dict(kind="ai", text="ok"), dict(kind="fallback", text="x Reason: HTTP 403 from api.groq.com: {...}"), dict(kind="fallback", text="x Reason: draft contains a placeholder like [Your Name]")])
-    res = ev.run(3, r={}, make=lambda r: (None, next(fake)))
+    fake = iter([dict(kind="ai", text="ok"), dict(kind="fallback", text="x Reason: HTTP 403 from api.groq.com: {...}"), dict(kind="fallback", text="x Reason: draft contains a placeholder like [Your Name]"), dict(kind="rate_limited", text="slow down")])
+    res = ev.run(4, r={}, make=lambda r: (None, next(fake)))
     s = ev.summarize(res)
-    assert s["n"] == 3 and s["accepted"] == 1 and s["fell_back"] == 2 and len(s["reasons"]) == 2
+    assert s["n"] == 4 and s["accepted"] == 1 and s["fell_back"] == 2 and s["rate_limited"] == 1 and len(s["reasons"]) == 2
 
 def test_csv_export_lists_every_flagged_line():
     import csv, io, server
@@ -186,3 +186,21 @@ def test_csv_export_lists_every_flagged_line():
     assert out["code"] == 200 and "text/csv" in out["h"]["Content-Type"]
     assert len(rows) - 1 == 8 + 2 + 3 + 6 and rows[1][0] == "04429"          # biggest hold first
     assert sum(float(x[4]) for x in rows[1:] if x[4]) == 56178.00
+
+
+def test_rate_limit_waits_and_retries_once_then_reports_it(r, monkeypatch):
+    import io, urllib.error, urllib.request
+    from agent import draft
+    monkeypatch.setattr(draft.time, "sleep", lambda s_: None)
+    monkeypatch.setenv("AI_PROVIDER", "groq"); monkeypatch.setenv("GROQ_API_KEY", "k"); monkeypatch.setenv("GROQ_MODEL", "m")
+    calls = {"n": 0}
+    def busy_then_ok(req, timeout=0):
+        calls["n"] += 1
+        if calls["n"] == 1: raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {"retry-after": "2"}, io.BytesIO(b"{}"))
+        return io.BytesIO(b'{"choices":[{"message":{"content":"hi"}}]}')
+    monkeypatch.setattr(urllib.request, "urlopen", busy_then_ok)
+    assert draft._llm("s", "u") == "hi" and calls["n"] == 2
+    def always_busy(req, timeout=0): raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {"retry-after": "2"}, io.BytesIO(b"{}"))
+    monkeypatch.setattr(urllib.request, "urlopen", always_busy)
+    d, src = draft.make_draft_meta(r)
+    assert src["kind"] == "rate_limited" and "template draft" in src["text"] and d["body"]
