@@ -14,4 +14,6 @@ Rules:
 7. For "verify_suffix" lines, list the refs only. Do not write any dollar amount for them.
 8. Sign off exactly: "Accounts Payable, Riverton Broadband Partners". Never leave placeholders such as [Your Name] or [Company].
 9. For each "not_complete" line, say what our records show (the status in "why"), then the amount.
-10. Output only JSON: {"subject": "...", "body": "..."}
+10. For "qty_over_po" lines, say the billed quantity versus the PO quantity and that the dollar figure is the amount over, for example "billed 1140 vs PO 900, $816.00 over".
+11. Write every dollar amount with thousands separators and two decimals, exactly as given, for example $15,000.00.
+12. Output only JSON: {"subject": "...", "body": "..."}
