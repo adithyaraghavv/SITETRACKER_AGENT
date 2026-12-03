@@ -1,0 +1,10 @@
+{
+  "name": "sitetracker-agent",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Invoice reconciliation agent: Python API plus static web page",
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node dev.js test"
+  }
+}

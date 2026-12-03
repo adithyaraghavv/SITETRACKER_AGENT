@@ -30,3 +30,7 @@ Note: the backend keeps drafts in memory. Run a single instance.
 
 ## Data
 The three exercise CSVs are Sitetracker's confidential files and are not in this repo. Copy them into `data/` with their original names, then run.
+
+## One command (needs Node and Python)
+    npm run dev      # starts the API on 8000 and the web page on 5173, then open http://127.0.0.1:5173
+    npm test         # runs the Python tests
