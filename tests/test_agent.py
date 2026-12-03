@@ -133,3 +133,14 @@ def test_markdown_is_stripped_from_ai_draft(r, monkeypatch):
     monkeypatch.setattr(draft, "_llm", lambda system, user: json.dumps({"subject": "**Query** on CLC-26-0342", "body": "**1. Items**\n- 04429: $15,000.00"}))
     d, src = draft.make_draft_meta(r)
     assert src["kind"] == "ai" and "*" not in d["body"] and "*" not in d["subject"] and "$15,000.00" in d["body"]
+
+
+def test_ai_draft_guards(r, monkeypatch):
+    import json
+    from agent import draft
+    assert all("amount" not in f for f in draft.facts(r) if f["category"] == "verify_suffix")
+    assert draft.validate("4439-R2 ($0)", r) == ["$0"]                      # zero is not a computed figure
+    monkeypatch.setenv("AI_PROVIDER", "groq")
+    monkeypatch.setattr(draft, "_llm", lambda s_, u: json.dumps({"subject": "Query", "body": "04429: $15,000.00\n[Your Name]"}))
+    d, src = draft.make_draft_meta(r)
+    assert src["kind"] == "fallback" and "placeholder" in src["text"] and "[Your Name]" not in d["body"]

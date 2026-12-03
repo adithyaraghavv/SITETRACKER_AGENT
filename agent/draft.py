@@ -20,8 +20,13 @@ def load_env(path):
 load_env(Path(__file__).resolve().parent.parent / ".env")
 
 def facts(r):
-    return [dict(ref=f["ref"], site=f["location"], category=f["category"], amount=str(f["amount"]), why=f["why"])
-            for f in r["findings"] if f["category"] in ("not_complete", "verify_status", "qty_over_po", "verify_suffix")]
+    out = []
+    for f in r["findings"]:
+        if f["category"] not in ("not_complete", "verify_status", "qty_over_po", "verify_suffix"): continue
+        d = dict(ref=f["ref"], site=f["location"], category=f["category"], why=f["why"])
+        if f["category"] != "verify_suffix": d["amount"] = str(f["amount"])   # -R2 lines carry no counted amount, so the model must not quote one
+        out.append(d)
+    return out
 
 def mock_draft(r):
     m, s = r["meta"], r["summary"]
@@ -69,7 +74,7 @@ def _llm(system, user):
 
 def validate(body, r):
     """Every $ amount in an LLM draft must be a figure the code computed. Otherwise reject."""
-    allowed = {money(f["amount"]) for f in r["findings"]} | {money(v) for k, v in r["summary"].items() if k != "pct_of_invoice"} | {money(r["checks"]["stated_total"])}
+    allowed = {money(f["amount"]) for f in r["findings"] if f["amount"]} | {money(v) for k, v in r["summary"].items() if k != "pct_of_invoice" and v} | {money(r["checks"]["stated_total"])}   # zero is not an allowed figure
     bad = [a for a in re.findall(r"\$[\d,]+(?:\.\d\d)?", body) if money(a.replace("$", "").replace(",", "")) not in allowed]
     return bad
 
@@ -82,6 +87,7 @@ def make_draft_meta(r):
         out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items()}, findings=facts(r))))
         j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
         j["body"], j["subject"] = (re.sub(r"\*\*|__|^#+\s*", "", j[k], flags=re.M).strip() for k in ("body", "subject"))   # no markdown in an email
+        if re.search(r"\[[^\]]+\]", j["body"] + j["subject"]): raise ValueError("draft contains a placeholder like [Your Name]")
         bad = validate(j["body"], r)
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")
         return dict(to=TO, subject=j["subject"], body=j["body"]), dict(kind="ai", text=f"Written by AI ({prov}). Every dollar figure was checked against the code's numbers.")
