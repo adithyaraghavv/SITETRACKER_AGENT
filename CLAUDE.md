@@ -25,7 +25,7 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 Total at risk $56,178.00 (32.5%): not complete $40,052.00 (8 lines), status vs dates conflict $10,472.50 (04433, 04434), over PO $5,653.50 (04435, 04436, 04437). Six -R2 refs to confirm. Line sum equals stated total. Plan: pay now $113,006.00 + confirm first $3,745.50 (-R2 lines not already held) + hold $56,178.00 = $172,929.50. `/api/export.csv` downloads the 17-row dispute list.
 
 ## Status
-Done: recon, gate, tests, API, two-page web UI (analyst + approver), plan strip, CSV export, upload of another invoice from the page (`/api/analyse`, vendor lock keeps drafting to Corridor Line only), npm run dev, repo pushed. Tag `stable-v1` (local) = version before the upload feature. Real-LLM mode verified on Adi's machine with Groq openai/gpt-oss-120b (eval: 10 of 10 drafts passed every check). Fonts and layout confirmed on his screen.
+Done: recon, gate, tests, API, two-page web UI (analyst + approver), plan strip, CSV export, upload of another invoice from the page (`/api/analyse`, vendor lock keeps drafting to Corridor Line only), npm run dev, repo pushed. Tag `stable-v1` (local) = version before the upload feature. Real-LLM mode verified on Adi's machine with Groq openai/gpt-oss-120b (eval: 10 of 10 drafts passed every check, before and after the vendor-friendly prompt rewrite). Fonts and layout confirmed on his screen.
 Not done: nothing deployed (deliberate: confidential data); video not recorded; not yet submitted.
 
 ## Next, in order
