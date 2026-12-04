@@ -33,7 +33,7 @@ class H(BaseHTTPRequestHandler):
         return True
     def do_GET(self):
         try: self._get()
-        except FileNotFoundError as e: self._out(500, {"error": f"Missing data file: {os.path.basename(str(e.filename))}. Put the three CSVs in the data folder."})
+        except FileNotFoundError as e: self._out(500, {"error": str(e) if str(e).startswith("Missing data") else f"Missing data file: {os.path.basename(str(e.filename))}. Put the three CSVs in the data folder."})
         except Exception as e: self._out(500, {"error": f"{type(e).__name__}: {e}"})
     def _get(self):
         if self.path == "/health": return self._out(200, {"ok": True})

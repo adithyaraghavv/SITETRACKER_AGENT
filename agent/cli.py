@@ -9,7 +9,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Invoice reconciliation agent")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "out"))
     a = ap.parse_args(argv)
-    r = reconcile(); out = Path(a.out); out.mkdir(exist_ok=True)
+    try: r = reconcile()
+    except FileNotFoundError as e: raise SystemExit(f"\n{e}\n")
+    out = Path(a.out); out.mkdir(exist_ok=True)
     rep = render(r); (out / "findings.md").write_text(rep); print(rep, "\n")
     d = make_draft(r); g = Gate(out / "send_log.jsonl")
     sub = g.submit(**d); did = sub["draft_id"]

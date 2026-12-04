@@ -204,3 +204,12 @@ def test_rate_limit_waits_and_retries_once_then_reports_it(r, monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", always_busy)
     d, src = draft.make_draft_meta(r)
     assert src["kind"] == "rate_limited" and "template draft" in src["text"] and d["body"]
+
+
+def test_missing_csv_gives_a_clear_message(tmp_path):
+    import pytest
+    from agent.recon import reconcile
+    with pytest.raises(FileNotFoundError) as e:
+        reconcile(tmp_path / "a.csv", tmp_path / "b.csv", tmp_path / "c.csv")
+    msg = str(e.value)
+    assert "Missing data file(s)" in msg and "a.csv" in msg and "b.csv" in msg and "c.csv" in msg and "data" in msg

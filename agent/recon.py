@@ -37,6 +37,9 @@ def reconcile(invoice=None, jobs=None, pols=None):
     invoice = invoice or DATA / "CorridorLine_Invoice_MAR2026.csv"
     jobs = jobs or DATA / "sitetracker_jobs_export.csv"
     pols = pols or DATA / "sitetracker_po_lines_export.csv"
+    missing = [Path(x).name for x in (invoice, jobs, pols) if not Path(x).exists()]
+    if missing:
+        raise FileNotFoundError("Missing data file(s): " + ", ".join(missing) + f". Copy them from the exercise zip into {DATA} with exactly these names.")
     meta, items, stated = load_invoice(invoice)
     J = _by(jobs, "sitetracker__Job_Number__c")
     P = _by(pols, "sitetracker__st_Job__r.sitetracker__Job_Number__c")
