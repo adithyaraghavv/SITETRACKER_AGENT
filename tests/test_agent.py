@@ -130,7 +130,7 @@ def test_markdown_is_stripped_from_ai_draft(r, monkeypatch):
     import json
     from agent import draft
     monkeypatch.setenv("AI_PROVIDER", "groq")
-    body = "**1. Items**\n" + "\n".join(f"- {f['ref']}" for f in r["findings"] if f["category"] != "arithmetic") + "\n- 04429: $15,000.00"
+    body = "**1. Items**\n" + "\n".join(f"- {f['ref']}" for f in r["findings"] if f["category"] != "arithmetic") + "\n- 04429: $15,000.00\nPlease reply with a corrected invoice."
     monkeypatch.setattr(draft, "_llm", lambda system, user: json.dumps({"subject": "**Query** on CLC-26-0342", "body": body}))
     d, src = draft.make_draft_meta(r)
     assert src["kind"] == "ai" and "*" not in d["body"] and "*" not in d["subject"] and "$15,000.00" in d["body"]
@@ -161,8 +161,12 @@ def test_draft_that_drops_a_line_or_accuses_is_rejected(r, monkeypatch):
     import json
     from agent import draft
     all_refs = " ".join(f["ref"] for f in r["findings"] if f["category"] != "arithmetic")
-    ok = {"subject": "Query", "body": all_refs}
+    ok = {"subject": "Query", "body": all_refs + " Please reply with a corrected invoice."}
     assert draft.check_draft(ok, r) == []
+    assert "internal labels" in draft.check_draft({"subject": "Query", "body": ok["body"] + " 2 - Verify suffix:"}, r)[0]
+    assert "no closing request" in draft.check_draft({"subject": "Query", "body": all_refs}, r)[0]
+    t = mock_draft(r)                                                         # the template passes its own checks
+    assert draft.check_draft(t, r) == [] and validate(t["body"], r) == [] and "1,140 FT vs PO 900 FT, $816.00 over" in t["body"]
     assert "left out lines" in draft.check_draft({"subject": "Query", "body": "04429 only"}, r)[0]
     assert "accusing" in draft.check_draft({"subject": "Query", "body": all_refs + " this looks like fraud"}, r)[0]
 

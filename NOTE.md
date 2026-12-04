@@ -21,6 +21,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
   - The model wrote "($0)" for the -R2 lines, because the code had passed it a zero. Zero is no longer an allowed figure, and -R2 lines carry no amount.
   - My first eval run hit Groq's free-tier limit (HTTP 429, 8,000 tokens a minute): 7 of 10 drafts failed for that reason, not quality. The drafter now waits as the provider says and retries once, and the eval paces itself and counts rate-limited runs separately.
   - The model left "[Your Name]" in the sign-off. A draft with a placeholder is now rejected and falls back to the template.
+  - Drafts had the right numbers but read like an internal report: our category names ("Verify suffix"), no opening context, and no closing request. The prompt now fixes the layout (four plain headings, one ask per section, "the other lines are not held up", a closing request), the template uses the same layout, and code rejects AI drafts that use internal labels or leave out the closing request.
 - The page always shows how a draft was written (template, AI with figures checked, or fell back and why). A fallback is never silent.
 
 ## What I stubbed and why
@@ -48,6 +49,6 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
   - I recomputed the totals in a separate script that uses only the csv module and none of the agent's code. Line sum = $172,929.50 = stated total; not complete $40,052.00 (8 lines); conflict $10,472.50; over PO $5,653.50; at risk $56,178.00.
   - 30 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
   - A check that an AI draft may only contain dollar figures the code computed (zero is not one), has no placeholder, no markdown, no accusing words, and does not drop any flagged line. Our payment plan is never given to the model.
-  - `python -m agent.eval_drafts` runs the drafter many times and reports the pass rate and why the rest fell back. My run: 10 drafts with `openai/gpt-oss-120b`, 22 seconds apart, 10 of 10 passed every check (typically 3 to 5 seconds each; one took 71 seconds, cause not known). That is a small sample on one invoice, so it is evidence the checks work, not proof the model is always right.
+  - `python -m agent.eval_drafts` runs the drafter many times and reports the pass rate and why the rest fell back. My run: 10 drafts with `openai/gpt-oss-120b`, 22 seconds apart, 10 of 10 passed every check (that run used the earlier version of the prompt) (typically 3 to 5 seconds each; one took 71 seconds, cause not known). That is a small sample on one invoice, so it is evidence the checks work, not proof the model is always right.
   - I ran the real Groq model end to end and read the draft against the page: amounts, status wording, and no fraud language.
 - The AI draft is still only a draft. A person reads it and approves it before anything is sent.

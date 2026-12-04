@@ -22,6 +22,7 @@ def load_env(path):
 load_env(Path(__file__).resolve().parent.parent / ".env")
 
 INTERNAL = ("pct_of_invoice", "pay_now", "confirm_first")   # our own payment plan is never part of a vendor email
+LABELS = ("not_complete", "qty_over_po", "verify_status", "verify_suffix", "verify suffix", "verify status", "status mismatch")
 BANNED = ("fraud", "double-bill", "double bill", "overcharg", "dishonest", "false claim", "steal")
 
 def check_draft(d, r):
@@ -31,6 +32,8 @@ def check_draft(d, r):
     bad = []
     if (missing := sorted({x for x in refs if x not in text})): bad.append(f"left out lines {missing}")
     if (words := [w for w in BANNED if w in text.lower()]): bad.append(f"accusing wording {words}")
+    if (labels := [w for w in LABELS if w in text.lower()]): bad.append(f"internal labels the vendor would not understand {labels}")
+    if "corrected invoice" not in d["body"].lower(): bad.append("no closing request telling the vendor what to send")
     return bad
 
 def facts(r):
@@ -38,32 +41,34 @@ def facts(r):
     for f in r["findings"]:
         if f["category"] not in ("not_complete", "verify_status", "qty_over_po", "verify_suffix"): continue
         d = dict(ref=f["ref"], site=f["location"], category=f["category"], why=f["why"])
+        for k in ("status", "done", "billed_qty", "po_qty", "uom"):
+            if f.get(k) not in (None, ""): d[k] = str(f[k])
         if f["category"] != "verify_suffix": d["amount"] = str(f["amount"])   # -R2 lines carry no counted amount, so the model must not quote one
         out.append(d)
     return out
 
 def mock_draft(r):
-    m, s = r["meta"], r["summary"]
-    L = [f"Hello,", "",
-         f"We are reviewing invoice {m.get('Invoice No')} (PO {m.get('PO Reference')}) against our job records and need your help with the lines below before we can release payment.", ""]
-    nc = [f for f in r["findings"] if f["category"] == "not_complete"]
-    if nc:
-        L.append(f"1) Lines billed in full where our records do not show the work completed ({money(s['dispute'])}):")
-        L += [f"   - {f['ref']} ({f['location']}): {money(f['amount'])}. Our status: {f['status']}." for f in nc]; L.append("")
-    vs = [f for f in r["findings"] if f["category"] == "verify_status"]
-    if vs:
-        L.append(f"2) Lines where our status and dates disagree; please send completion evidence ({money(s['verify'])}):")
-        L += [f"   - {f['ref']} ({f['location']}): {money(f['amount'])}." for f in vs]; L.append("")
-    q = [f for f in r["findings"] if f["category"] == "qty_over_po"]
-    if q:
-        L.append(f"3) Quantities above the PO ({money(s['overage'])} over). Please send the change order or support:")
-        L += [f"   - {f['ref']}: billed {f['billed_qty']} vs PO {f['po_qty']}, {money(f['amount'])} over." for f in q]; L.append("")
-    sf = [f for f in r["findings"] if f["category"] == "verify_suffix"]
-    if sf:
-        L.append("4) Please confirm these -R2 refs are not re-bills of work already invoiced: " + ", ".join(f["ref"] for f in sf) + ".")
-        L.append("")
-    L += ["Please reply with a corrected invoice or supporting documents. Undisputed lines are not affected by this note.", "", "Thank you,", "Accounts Payable, Riverton Broadband Partners"]
-    return dict(to=TO, subject=f"Invoice {m.get('Invoice No')}: clarification needed on {len(nc)+len(vs)+len(q)} lines", body="\n".join(L))
+    """The no-AI draft. Same layout the prompt asks the model for, so both read the same to the vendor."""
+    m = r["meta"]; F = lambda c: [f for f in r["findings"] if f["category"] == c]
+    nc, q, vs, sf = F("not_complete"), F("qty_over_po"), F("verify_status"), F("verify_suffix")
+    L = ["Hello Corridor Line Accounts Payable team,", "",
+         f"We checked invoice {m.get('Invoice No')} (purchase order {m.get('PO Reference')}) against our job records. The lines below need a correction or supporting documents before we can pay them. The other lines on the invoice are not held up by this note.", ""]
+    n = 0
+    def sec(title, rows, ask):
+        nonlocal n; n += 1
+        L.extend([f"{n}. {title}"] + [f"   {x}" for x in rows] + [f"   {ask}", ""])
+    if nc: sec("Billed in full, but our records do not show the work as complete",
+               [f"{f['ref']}  {f['status']}, {money(f['amount'])}" for f in nc], "Please send a corrected invoice, or proof the work was finished.")
+    if q: sec("Quantity above the purchase order",
+              [f"{f['ref']}  billed {f['billed_qty']:,} {f.get('uom', '')} vs PO {f['po_qty']:,} {f.get('uom', '')}, {money(f['amount'])} over".replace("  vs", " vs").replace(" ,", ",") for f in q],
+              "Please send the approved change order, or bill the PO quantity.")
+    if vs: sec("Our records conflict, so please help us confirm",
+               [f"{f['ref']}  marked {f['status']} but dated complete {f.get('done', '')}, {money(f['amount'])}" for f in vs],
+               "Please send completion evidence, for example closeout photos or a sign-off.")
+    if sf: sec("Please confirm these are not repeat billing", [", ".join(f["ref"] for f in sf)],
+               "These carry an -R2 suffix. Please confirm they were not billed on an earlier invoice.")
+    L += ["Please reply with a corrected invoice or the documents above.", "", "Thank you,", "Accounts Payable, Riverton Broadband Partners"]
+    return dict(to=TO, subject=f"Invoice {m.get('Invoice No')}: lines that need your input before payment", body="\n".join(L))
 
 UA = "invoice-agent/1.0"   # Groq is behind Cloudflare, which blocks the default Python-urllib user agent with a 403
 
@@ -110,7 +115,7 @@ def make_draft_meta(r):
         system = PROMPT.read_text()
         out = _llm(system, json.dumps(dict(invoice=r["meta"], summary={k: str(v) for k, v in r["summary"].items() if k not in INTERNAL}, findings=facts(r))))
         j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
-        j["body"], j["subject"] = (re.sub(r"\*\*|__|^#+\s*", "", j[k], flags=re.M).strip() for k in ("body", "subject"))   # no markdown in an email
+        j["body"], j["subject"] = (re.sub(r"\*\*|__|^#+\s*", "", j[k], flags=re.M).replace("\u2011", "-").replace("\u2010", "-").strip() for k in ("body", "subject"))   # no markdown in an email
         if re.search(r"\[[^\]]+\]", j["body"] + j["subject"]): raise ValueError("draft contains a placeholder like [Your Name]")
         bad = validate(j["body"], r)
         if bad: raise ValueError(f"LLM used figures the code did not compute: {bad}")

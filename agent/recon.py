@@ -98,14 +98,14 @@ def reconcile(invoice=None, jobs=None, pols=None):
         done = j["sitetracker__Actual_End__c"] or j["sitetracker__st_Job_Completion_Date__c"]
         if st != "Completed":
             if st == "In Progress" and done:
-                add("verify_status", l, l["total"], f"Sitetracker says In Progress but has a completion date ({done}). Status and dates contradict each other.", status=st)
+                add("verify_status", l, l["total"], f"Sitetracker says In Progress but has a completion date ({done}). Status and dates contradict each other.", status=st, done=done)
             else:
                 add("not_complete", l, l["total"], f"Billed in full but Sitetracker status is {st}.", status=st)
         if not p:
             add("no_po_line", l, l["total"], "No PO line for this job"); continue
         pq, pp = C(p["sitetracker__Quantity__c"]), C(p["sitetracker__Unit_Price__c"])
         if l["qty"] > pq:
-            add("qty_over_po", l, (l["qty"] - pq) * l["rate"], f"Billed {l['qty']} {l['uom']} vs PO {pq}. Over by {l['qty']-pq}.", po_qty=pq, billed_qty=l["qty"])
+            add("qty_over_po", l, (l["qty"] - pq) * l["rate"], f"Billed {l['qty']} {l['uom']} vs PO {pq}. Over by {l['qty']-pq}.", po_qty=pq, billed_qty=l["qty"], uom=l["uom"])
         if l["rate"] != pp:
             add("rate_mismatch", l, (l["rate"] - pp) * l["qty"], f"Rate {l['rate']} vs PO {pp}")
         if l["item"] != p["Work_Item_Code__c"]:
