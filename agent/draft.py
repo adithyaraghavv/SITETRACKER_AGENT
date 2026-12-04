@@ -5,6 +5,8 @@ from .recon import money
 
 PROMPT = (Path(__file__).resolve().parent.parent / "prompts" / "system_prompt.txt")
 TO = "ap@corridorline.example"
+def can_draft(r):   # the recipient is locked to Corridor Line, so an invoice from another vendor must not get an email written to them
+    return "corridor line" in (r.get("vendor") or "").lower()
 
 def load_env(path):
     """Tiny .env reader (standard library only). Real environment variables win; blank values are ignored."""

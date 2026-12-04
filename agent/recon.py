@@ -1,5 +1,5 @@
 """Deterministic reconciliation. All dollar figures come from here, never from the LLM."""
-import csv, re
+import csv, re, tempfile
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -32,6 +32,45 @@ def load_invoice(path):
 
 def _by(path, key):
     return {r[key].strip(): r for r in csv.DictReader(open(path, encoding="utf-8-sig"))}
+
+class InputError(ValueError):
+    """The files the person chose cannot be read as an invoice / jobs export / PO lines export. The message is for the person."""
+
+NEED = {"invoice": ["Job Ref", "Location", "Work Item", "Description", "UOM", "Qty", "Rate", "Line Total"],
+        "jobs": ["sitetracker__Job_Number__c", "sitetracker__Job_Status__c", "sitetracker__Actual_End__c", "sitetracker__st_Job_Completion_Date__c"],
+        "pols": ["sitetracker__st_Job__r.sitetracker__Job_Number__c", "sitetracker__Quantity__c", "sitetracker__Unit_Price__c", "Work_Item_Code__c"]}
+LABEL = {"invoice": "Invoice", "jobs": "Jobs export", "pols": "PO lines export"}
+
+def first_line(path):   # the vendor's name sits on the first line of its invoice
+    return next((l.split(",")[0].strip() for l in Path(path).read_text(encoding="utf-8-sig").splitlines() if l.strip()), "")
+
+def check_text(kind, text):
+    if not text or not text.strip(): raise InputError(f"The {LABEL[kind]} file is empty.")
+    lines = text.lstrip("\ufeff").splitlines()
+    if kind == "invoice":
+        i = next((i for i, l in enumerate(lines) if l.startswith("Job Ref")), None)
+        head = next(csv.reader([lines[i]])) if i is not None else []
+    else:
+        head = next(csv.reader(lines[:1]), [])
+    have = {h.strip() for h in head}
+    miss = [c for c in NEED[kind] if c not in have]
+    if miss: raise InputError(f"The file in the {LABEL[kind]} slot does not look like a {LABEL[kind]}: column '{miss[0]}' is missing. Is it in the wrong slot?")
+
+def reconcile_text(invoice, jobs, pols):
+    """Same analysis as reconcile(), from file text (what the browser uploads). Nothing is kept: the temp copies are deleted at once."""
+    texts = {"invoice": invoice, "jobs": jobs, "pols": pols}
+    for k, t in texts.items(): check_text(k, t)
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for name, t in zip(("invoice.csv", "jobs.csv", "pols.csv"), texts.values()):
+            p = Path(d) / name; p.write_bytes(t.encode("utf-8")); paths.append(p)
+        try: r = reconcile(*paths)
+        except InputError: raise
+        except ArithmeticError: raise InputError("A number could not be read. Check the Qty, Rate and Line Total columns of the invoice and the quantity and price columns of the PO file.")
+        except (ValueError, KeyError, StopIteration) as e: raise InputError(f"These files could not be read: {e}")
+    if r["checks"]["stated_total"] is None: raise InputError("The invoice has no INVOICE TOTAL row at the bottom, so there is nothing to tie the lines to.")
+    if not r["items"]: raise InputError("The invoice has no lines under its Job Ref header.")
+    return r
 
 def reconcile(invoice=None, jobs=None, pols=None):
     invoice = invoice or DATA / "CorridorLine_Invoice_MAR2026.csv"
@@ -88,6 +127,6 @@ def reconcile(invoice=None, jobs=None, pols=None):
     suffix_jobs = {f["job"] for f in F if f["category"] == "verify_suffix"}
     summary["confirm_first"] = sum((max(l["total"] - held.get(l["job"], D(0)), D(0)) for l in items if l["job"] in suffix_jobs), D(0))
     summary["pay_now"] = sum_lines - summary["total_at_risk"] - summary["confirm_first"]
-    return dict(meta=meta, checks=checks, findings=F, summary=summary, jobs_not_invoiced=not_billed, items=items)
+    return dict(vendor=first_line(invoice), meta=meta, checks=checks, findings=F, summary=summary, jobs_not_invoiced=not_billed, items=items)
 
 def money(x): return f"${D(x):,.2f}"

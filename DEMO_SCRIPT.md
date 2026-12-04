@@ -9,4 +9,5 @@ Setup: `npm run dev`. Two browser tabs side by side: analyst http://127.0.0.1:51
 3:15 Switch to the approver tab (the VP). Read it, tick "I have read this", Approve, Send. msg_8841 appears on both tabs.
 3:50 Prove the gate: write another draft, approve it, then edit one word on the analyst tab. Approver goes back to "Waiting"; the old approval no longer works.
 4:20 Show `out/send_log.jsonl` (drafted, approved, edited_approval_cleared, blocked, sent, same hash). Optional: terminal `python -m agent.cli`, type a wrong phrase, see Blocked.
+4:30 Optional, 10 seconds: click Check a different invoice, drop the three files. "An SE can run this on a prospect's own export."
 4:40 "Faked: send_email, the CSV data, the approval UI. Next: live Sitetracker, Slack approval. Never: auto-send."

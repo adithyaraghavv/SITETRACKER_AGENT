@@ -65,10 +65,31 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
 .plan .dl{align-self:center}
 @media(max-width:760px){.plan{grid-template-columns:1fr}}
 .src{margin:6px 0 0;font-size:13px;color:var(--mute)}.src.fallback,.src.rate_limited{color:#9a3d00}
+.intake{margin:0 0 22px;border:1px solid var(--rule);background:var(--sheet);padding:12px 16px}
+.inhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}.inhead #inwhat{margin-right:auto;color:var(--mute)}
+.inhead button[hidden]{display:none}.indrop{margin-top:12px}.indrop[hidden]{display:none}
+.dz{display:block;border:2px dashed var(--rule);padding:20px;text-align:center;cursor:pointer;color:var(--mute)}
+.dz.over,.dz:focus-within,.dz:hover{border-color:var(--ink);color:var(--ink)}.dz u{color:var(--scope)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.slots{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:14px}
+.slots li{border-top:3px solid var(--rule);padding:6px 0}.slots li.ok{border-color:var(--ok)}.slots b{display:block}.slots span{color:var(--mute);word-break:break-all}
+@media(max-width:760px){.slots{grid-template-columns:1fr}}
+.intake .state:empty{display:none}
 </style></head><body><div class="wrap">
 <h1 id="h1">Reading the invoice…</h1>
 <p class="lede" id="lede"></p>
 <p class="who" id="who"></p>
+<section class="intake" aria-label="Choose the invoice files">
+ <div class="inhead"><span id="inwhat">Checking the sample files that came with the exercise.</span>
+  <button class="b" id="inreset" hidden>Back to the sample files</button><button class="b" id="inopen">Check a different invoice</button></div>
+ <div class="indrop" id="indrop" hidden>
+  <label class="dz" id="dz" for="infiles">Drop the three CSV files here, or <u>choose files</u>.<br><small>The invoice, the Sitetracker jobs export and the PO lines export. Any order: the page works out which is which.</small>
+   <input class="sr" type="file" id="infiles" accept=".csv,text/csv" multiple></label>
+  <ul class="slots" id="slots"></ul>
+  <div class="acts"><button class="b main" id="inrun" disabled>Analyse these files</button><button class="b" id="incancel">Cancel</button></div>
+  <p class="state" id="instate"></p>
+  <p class="fine">The files are read by your local server for this analysis only. They are not saved.</p>
+ </div></section>
 <div class="plan" id="plan"></div>
 <div class="bar" id="bar" role="list" aria-label="Every invoice line, width shows dollars"></div>
 <div class="legend" id="legend"></div><p class="tip" id="tip">Each block is one invoice line. Wider means more money. Select a block to find it in the list.</p>
@@ -86,39 +107,50 @@ button.b:disabled{opacity:.35;cursor:not-allowed}
 const $=id=>document.getElementById(id),A=window.API_BASE,T=window.ACCESS_TOKEN||"";
 const M=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const api=async(p,b)=>{const r=await fetch(A+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Access-Token":T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw j;return j};
-const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:"var(--scope)"};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const OTHER=["unknown_job","no_po_line","arithmetic","item_mismatch"];
+const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:"var(--scope)",rate_mismatch:"var(--scope)",unknown_job:"var(--check)",no_po_line:"var(--check)",arithmetic:"var(--check)",item_mismatch:"var(--check)"};
 const GROUPS=[["not_complete","Billed, but Sitetracker does not show the work as done","Ask for a corrected invoice or proof the work was finished."],
  ["verify_status","Sitetracker disagrees with itself","These jobs say In Progress but carry a completion date. Ask the field team before asking the vendor."],
- ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."]];
-let D=null,last="";
+ ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."],
+ ["rate_mismatch","Rate differs from the purchase order","Only the difference per unit is counted."],
+ ["other","Could not be matched or do not add up","These are not in the headline figure, and the email draft does not mention them yet. Check them by hand before approving."]];
+let D=null,last="",INVNO="",IN={};
 const state=(t,c="")=>{$("state").textContent=t;$("state").className="state "+c};
-async function boot(){
- const r=await api("/api/analysis"),s=r.summary,tot=+r.checks.stated_total;
- $("h1").textContent=`${M(s.total_at_risk)} of this ${M(tot)} invoice should not be paid as billed.`;
- $("lede").textContent=`Corridor Line billed ${M(s.dispute)} on jobs Sitetracker does not show as complete. Another ${M(s.verify)} needs a field check, and three lines run past the purchase order by ${M(s.overage)}.`;
- $("who").textContent=`Invoice ${r.meta["Invoice No"]} against ${r.meta["PO Reference"]}, billed to ${r.meta["Bill To"]||"Riverton Broadband Partners"}. The line total adds up to the stated total.`;
+const boot=async()=>render(await api("/api/analysis"));
+function render(r){
+ const s=r.summary,tot=+r.checks.stated_total,inp=r.input,V=inp.can_draft?"Corridor Line":(inp.vendor||"The vendor");INVNO=r.meta["Invoice No"]||"invoice";
+ document.title=`Invoice ${INVNO} check`;if(window.setBrand)setBrand(INVNO);
+ $("inwhat").textContent=inp.source=="upload"?`Checking your files: ${Object.values(inp.files||{}).join(", ")||"uploaded"}.`:"Checking the sample files that came with the exercise.";
+ $("inreset").hidden=inp.source!="upload";$("mk").disabled=!inp.can_draft;
+ if(inp.can_draft)state("Press Write draft to prepare the email.");else state(`This invoice is from ${inp.vendor}. The email is locked to Corridor Line, so drafting is off until a vendor list is added.`,"bad");
+ const nOver=r.findings.filter(f=>f.category=="qty_over_po").length;
+ $("h1").textContent=+s.total_at_risk?`${M(s.total_at_risk)} of this ${M(tot)} invoice should not be paid as billed.`:`No lines to dispute in this ${M(tot)} invoice.`;
+ $("lede").textContent=`${V} billed ${M(s.dispute)} on jobs Sitetracker does not show as complete.`+(+s.verify?` Another ${M(s.verify)} needs a field check.`:"")+(nOver?` ${nOver} line${nOver==1?" runs":"s run"} past the purchase order by ${M(s.overage)}.`:"");
+ $("who").textContent=`Invoice ${r.meta["Invoice No"]} against ${r.meta["PO Reference"]}, billed to ${r.meta["Bill To"]||"Riverton Broadband Partners"}. `+(r.checks.total_matches?"The line total adds up to the stated total.":`The lines add up to ${M(r.checks.sum_of_lines)} but the invoice states ${M(r.checks.stated_total)}.`);
  const byJob={};r.findings.forEach(f=>{if(COL[f.category])(byJob[f.job]=byJob[f.job]||[]).push(f)});
  $("bar").innerHTML=r.lines.map(l=>{const fs=byJob[l.job]||[];const st=fs.find(f=>f.category!="qty_over_po");const ov=fs.find(f=>f.category=="qty_over_po");
   let bg=st?COL[st.category]:"var(--clean)";if(!st&&ov){const p=100-100*ov.amount/l.total;bg=`linear-gradient(90deg,var(--clean) ${p}%,var(--scope) ${p}%)`}
-  return `<button class="seg" data-ref="${l.ref}" style="flex-basis:${100*l.total/tot}%;background:${bg}" aria-label="${l.ref}, ${M(l.total)}"></button>`}).join("");
+  return `<button class="seg" data-ref="${esc(l.ref)}" style="flex-basis:${100*l.total/tot}%;background:${bg}" aria-label="${esc(l.ref)}, ${M(l.total)}"></button>`}).join("");
  $("legend").innerHTML=`<span><i style="background:var(--fiber)"></i>Not done</span><span><i style="background:var(--check)"></i>Needs a field check</span><span><i style="background:var(--scope)"></i>Over the PO</span><span><i style="background:var(--clean)"></i>No issue found</span>`;
  const L=Object.fromEntries(r.lines.map(l=>[l.ref,l]));
  $("bar").onclick=e=>{const b=e.target.closest(".seg");if(b)pick(b.dataset.ref)};
  $("bar").onmouseover=e=>{const b=e.target.closest(".seg");if(!b)return;const l=L[b.dataset.ref],f=r.findings.find(f=>f.ref==l.ref&&COL[f.category]);$("tip").textContent=`${l.ref}  ${M(l.total)}${f?"  "+f.why:"  No issue found."}`};
- $("lists").innerHTML=GROUPS.map(([k,t,w])=>{const fs=r.findings.filter(f=>f.category==k).sort((a,b)=>b.amount-a.amount);if(!fs.length)return"";
+ $("tip").textContent="Each block is one invoice line. Wider means more money. Select a block to find it in the list.";
+ $("lists").innerHTML=GROUPS.map(([k,t,w])=>{const fs=r.findings.filter(f=>k=="other"?OTHER.includes(f.category):f.category==k).sort((a,b)=>b.amount-a.amount);if(!fs.length)return"";
   return `<div class="grp"><header><h2>${t}</h2><span class="sum">${M(fs.reduce((a,f)=>a+ +f.amount,0))}</span></header><p class="why">${w}</p><table>`+
-  fs.map(f=>`<tr data-ref="${f.ref}"><td class="job">${f.ref}</td><td class="site">${f.location}</td><td>${f.why}</td><td class="amt">${M(f.amount)}</td></tr>`).join("")+`</table></div>`}).join("")+
-  `<p class="foot">${r.findings.filter(f=>f.category=="verify_suffix").length} lines carry an -R2 suffix (${r.findings.filter(f=>f.category=="verify_suffix").map(f=>f.ref).join(", ")}). They may be re-bills. The email asks Corridor Line to confirm, and does not accuse.</p>`;
+  fs.map(f=>`<tr data-ref="${esc(f.ref)}"><td class="job">${esc(f.ref)}</td><td class="site">${esc(f.location)}</td><td>${esc(f.why)}</td><td class="amt">${M(f.amount)}</td></tr>`).join("")+`</table></div>`}).join("")+
+  `<p class="foot">${r.findings.filter(f=>f.category=="verify_suffix").length} lines carry an -R2 suffix (${esc(r.findings.filter(f=>f.category=="verify_suffix").map(f=>f.ref).join(", "))}). They may be re-bills. The email asks Corridor Line to confirm, and does not accuse.</p>`;
 
  const sm=r.summary;
  $("plan").innerHTML=`<div><b>${M(sm.pay_now)}</b><span><i style="background:var(--ok)"></i>Pay now. No issue found.</span></div><div><b>${M(sm.confirm_first)}</b><span><i style="background:var(--check)"></i>Confirm first. -R2 lines: check they are not re-bills.</span></div><div><b>${M(sm.total_at_risk)}</b><span><i style="background:var(--fiber)"></i>Hold. Not to be paid as billed.</span></div><div class="dl"><button class="b" id="csv">Download dispute list (CSV)</button></div>`;
  $("csv").onclick=downloadCsv;
  refreshLog();
 }
-async function downloadCsv(){try{const r=await fetch(A+"/api/export.csv",{headers:{"X-Access-Token":T}});if(!r.ok)throw await r.json();const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download="dispute_list_CLC-26-0342.csv";a.click();URL.revokeObjectURL(u)}catch(e){state(explain(e),"bad")}}
+async function downloadCsv(){try{const r=await fetch(A+"/api/export.csv",{headers:{"X-Access-Token":T}});if(!r.ok)throw await r.json();const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=`dispute_list_${INVNO}.csv`;a.click();URL.revokeObjectURL(u)}catch(e){state(explain(e),"bad")}}
 function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
- document.querySelectorAll(`[data-ref="${ref}"]`).forEach(e=>e.classList.add("hl"));
- const row=document.querySelector(`tr[data-ref="${ref}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+ document.querySelectorAll(`[data-ref="${CSS.escape(ref)}"]`).forEach(e=>e.classList.add("hl"));
+ const row=document.querySelector(`tr[data-ref="${CSS.escape(ref)}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
 async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected",blocked:"Blocked"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
 function setDraft(x){D=x;if(x.source){$("src").textContent=x.source.text;$("src").className="src "+x.source.kind}$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv"])$(i).disabled=false;$("go").hidden=false;last=""}
 const fail=e=>state(explain(e),"bad");
@@ -131,5 +163,21 @@ async function poll(){if(!D)return;try{const x=(await api("/api/drafts")).find(d
  else t=`Draft ready (${x.hash}). Waiting for the approver.`;
  if(t!==last){last=t;state(t,c);refreshLog()}}catch(e){}}
 setInterval(poll,2000);
+const SLOTS={invoice:"Invoice",jobs:"Jobs export",pols:"PO lines export"};
+const sniff=t=>/sitetracker__Job_Status__c/.test(t)?"jobs":/sitetracker__Quantity__c/.test(t)?"pols":/^Job Ref/m.test(t)?"invoice":null;
+function slots(){$("slots").innerHTML=Object.entries(SLOTS).map(([k,t])=>`<li class="${IN[k]?"ok":""}"><b>${t}</b><span>${IN[k]?esc(IN[k].name)+" ✓":"not chosen yet"}</span></li>`).join("");$("inrun").disabled=!(IN.invoice&&IN.jobs&&IN.pols)}
+async function take(files){const bad=[];for(const f of files){const t=await f.text(),k=sniff(t);if(k)IN[k]={name:f.name,text:t};else bad.push(f.name)}slots();
+ $("instate").textContent=bad.length?`Could not tell what ${bad.join(", ")} is. Choose an invoice, a Sitetracker jobs export and a PO lines export (CSV).`:"";$("instate").className="state"+(bad.length?" bad":"")}
+function resetDraft(){D=null;last="";$("subj").value=$("body").value="";for(const i of["subj","body","sv"])$(i).disabled=true;$("go").hidden=true;$("src").textContent=""}
+const closeIntake=()=>{$("indrop").hidden=true;$("inopen").hidden=false;IN={};$("infiles").value="";$("instate").textContent=""};
+$("inopen").onclick=()=>{$("indrop").hidden=false;$("inopen").hidden=true;slots()};
+$("incancel").onclick=closeIntake;
+$("infiles").onchange=e=>take(e.target.files);
+const dz=$("dz");["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("over")}));
+["dragleave","drop"].forEach(n=>dz.addEventListener(n,()=>dz.classList.remove("over")));dz.addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
+$("inrun").onclick=async()=>{$("inrun").disabled=true;$("instate").className="state";$("instate").textContent="Reading the files…";
+ try{const r=await api("/api/analyse",{invoice:IN.invoice.text,jobs:IN.jobs.text,pols:IN.pols.text,names:{invoice:IN.invoice.name,jobs:IN.jobs.name,pols:IN.pols.name}});closeIntake();resetDraft();render(r)}
+ catch(e){$("instate").textContent=explain(e);$("instate").className="state bad";$("inrun").disabled=false}};
+$("inreset").onclick=async()=>{try{const r=await api("/api/analyse/reset",{});resetDraft();render(r)}catch(e){state(explain(e),"bad")}};
 boot().catch(e=>{$("h1").textContent="Cannot load the analysis";$("lede").textContent=explain(e)});
 </script><script src="nav.js"></script></body></html>

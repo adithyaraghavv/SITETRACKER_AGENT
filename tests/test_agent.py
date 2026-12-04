@@ -213,3 +213,52 @@ def test_missing_csv_gives_a_clear_message(tmp_path):
         reconcile(tmp_path / "a.csv", tmp_path / "b.csv", tmp_path / "c.csv")
     msg = str(e.value)
     assert "Missing data file(s)" in msg and "a.csv" in msg and "b.csv" in msg and "c.csv" in msg and "data" in msg
+
+
+# ---- upload from the browser ------------------------------------------------
+def _texts():
+    from agent.recon import DATA
+    names = ("CorridorLine_Invoice_MAR2026.csv", "sitetracker_jobs_export.csv", "sitetracker_po_lines_export.csv")
+    return [(DATA / n).read_text(encoding="utf-8-sig") for n in names]
+
+def test_upload_gives_the_same_answer_as_the_sample_files():
+    from agent.recon import reconcile_text
+    u = reconcile_text(*_texts())
+    assert u["summary"]["total_at_risk"] == D("56178.00") and u["summary"]["pay_now"] == D("113006.00")
+    assert u["checks"]["total_matches"] and u["vendor"].lower().startswith("corridor line")
+
+def test_upload_says_which_file_is_in_the_wrong_slot():
+    from agent.recon import reconcile_text, InputError
+    inv, jobs, pols = _texts()
+    with pytest.raises(InputError) as e: reconcile_text(inv, pols, jobs)          # jobs and PO swapped
+    assert "Jobs export slot" in str(e.value)
+    with pytest.raises(InputError) as e: reconcile_text("", jobs, pols)
+    assert "Invoice file is empty" in str(e.value)
+    with pytest.raises(InputError) as e: reconcile_text(inv.replace("15000.00", "15k"), jobs, pols)
+    assert "number could not be read" in str(e.value)
+
+def test_upload_through_the_api_and_the_vendor_lock(tmp_path):
+    import json, threading, urllib.request, urllib.error, server
+    from agent.gate import Gate
+    server.GATE = Gate(tmp_path / "log.jsonl"); server.STATE.update(r=None, files=None)
+    srv = server.Server(("127.0.0.1", 0), server.H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    def post(p, b):
+        req = urllib.request.Request(url + p, json.dumps(b).encode(), {"Content-Type": "application/json"})
+        try: return 200, json.loads(urllib.request.urlopen(req).read())
+        except urllib.error.HTTPError as e: return e.code, json.loads(e.read())
+    try:
+        inv, jobs, pols = _texts()
+        code, d = post("/api/draft", {}); assert code == 200                     # a draft for the sample invoice
+        code, a = post("/api/analyse", dict(invoice=inv, jobs=jobs, pols=pols.replace("POL-0026,PO-2026-0117,JOB-04429,MR-POLE,12,1250.00", "POL-0026,PO-2026-0117,JOB-04429,MR-POLE,12,1200.00"),
+                                             names=dict(invoice="a.csv", jobs="b.csv", pols="c.csv")))
+        assert code == 200 and a["input"]["source"] == "upload" and a["input"]["can_draft"]
+        assert any(f["category"] == "rate_mismatch" for f in a["findings"])     # the changed PO rate is caught
+        assert server.GATE.list() == []                                         # the old, unsent draft is withdrawn
+        code, a = post("/api/analyse", dict(invoice=inv.replace("CORRIDOR LINE CONSTRUCTION LLC", "NORTHGATE CIVIL INC"), jobs=jobs, pols=pols))
+        assert code == 200 and not a["input"]["can_draft"]
+        code, e = post("/api/draft", {}); assert code == 400 and "locked to Corridor Line" in e["error"]
+        code, a = post("/api/analyse", dict(invoice=inv, jobs=pols, pols=jobs)); assert code == 400 and "wrong slot" in a["error"]
+        code, a = post("/api/analyse/reset", {}); assert code == 200 and a["input"]["source"] == "sample"
+    finally:
+        srv.shutdown(); srv.server_close(); server.STATE.update(r=None, files=None)

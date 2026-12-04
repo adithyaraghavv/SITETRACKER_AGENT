@@ -13,6 +13,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - I first treated "In Progress with a completion date" (04433, 04434) as not done. The data contradicts itself, so I split it out as VERIFY instead of telling the vendor the work wasn't done.
 - First gate idea was "agent asks, human clicks". Too weak: the agent could still call send. Now the agent code has no path to send_email at all, and approval is tied to a hash of the exact message. Wrong or blocked attempts are logged too.
 - I put approval on a separate page from the analysis page, so the person who writes the draft is not the one who approves it.
+- Swapping invoices meant copying files into a folder. Now the analyst drops the three CSVs on the page; it works out which file is which and says plainly if one is in the wrong slot or a column is missing. A new analysis withdraws any unsent draft about the old one. An invoice from another vendor is analysed, but no email is drafted, because the recipient is locked to Corridor Line.
 - The first real LLM run (Groq) failed in useful ways, and each is now handled:
   - Groq blocked the default Python user agent (HTTP 403). I send a proper User-Agent.
   - My model name no longer existed (HTTP 404). I listed the models my key can use and switched to `openai/gpt-oss-120b`.
@@ -34,6 +35,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - Live Sitetracker API pull; check -R2 jobs against past invoices (needs invoice history); photo/closeout evidence check.
 - Approval inside Slack/Teams with real identity and a persistent audit trail; edit-in-place draft.
 - Multi-invoice batch and a one-page VP summary.
+- A vendor list (vendor to billing address) so the recipient lock works for more than one vendor. The analyst would pick a vendor, never type an address.
 
 ## Never build
 - Auto-send, an LLM that does the dollar maths, or "auto-approve under $X". The value is that a person stays accountable.
@@ -44,7 +46,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
 - The email wording can come from a Groq model (`openai/gpt-oss-120b`). It only writes wording. Every dollar figure comes from the code.
 - How I checked it:
   - I recomputed the totals in a separate script that uses only the csv module and none of the agent's code. Line sum = $172,929.50 = stated total; not complete $40,052.00 (8 lines); conflict $10,472.50; over PO $5,653.50; at risk $56,178.00.
-  - 27 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
+  - 30 pytest tests, including approval bypass attempts (bot input, wrong phrase, edit after approval, tampering, wrong recipient, second send), blocked attempts being logged, and a check that agent code has no send path.
   - A check that an AI draft may only contain dollar figures the code computed (zero is not one), has no placeholder, no markdown, no accusing words, and does not drop any flagged line. Our payment plan is never given to the model.
   - `python -m agent.eval_drafts` runs the drafter many times and reports the pass rate and why the rest fell back. My run: 10 drafts with `openai/gpt-oss-120b`, 22 seconds apart, 10 of 10 passed every check (typically 3 to 5 seconds each; one took 71 seconds, cause not known). That is a small sample on one invoice, so it is evidence the checks work, not proof the model is always right.
   - I ran the real Groq model end to end and read the draft against the page: amounts, status wording, and no fraud language.

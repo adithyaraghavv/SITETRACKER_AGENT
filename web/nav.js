@@ -10,10 +10,11 @@
   const page = location.pathname.endsWith("approve.html") ? "approve" : "index";
   const nav = document.createElement("nav");
   nav.className = "top";
-  nav.innerHTML = `<span class="brand">Invoice check <i>CLC-26-0342</i></span>
+  nav.innerHTML = `<span class="brand">Invoice check <i></i></span>
     <a href="index.html" ${page === "index" ? 'aria-current="page"' : ""}>Analysis</a>
     <a href="approve.html" ${page === "approve" ? 'aria-current="page"' : ""}>Approval <span class="cnt" id="cnt" hidden></span></a>`;
   document.body.prepend(nav);
+  window.setBrand = n => { const i = nav.querySelector(".brand i"); if (i) i.textContent = n; };
   async function tick() {
     try {
       const r = await fetch(A + "/api/drafts", { headers: { "X-Access-Token": T } });

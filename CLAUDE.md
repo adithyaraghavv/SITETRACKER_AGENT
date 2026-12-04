@@ -14,7 +14,7 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 4. Never accuse the vendor of fraud. Suffix refs (-R2) and status/date conflicts are "verify", not "dispute".
 5. The three Sitetracker CSVs are confidential. They stay in `data/` and are git-ignored. The repo is public.
 6. No secrets in code. `.env` only. Do not install third-party packages or tools without asking Adi first. Current code is standard library only.
-7. Run `python -m pytest -q tests` (27 tests) before saying anything works. Verify by running it, not by reading it.
+7. Run `python -m pytest -q tests` (30 tests) before saying anything works. Verify by running it, not by reading it.
 
 ## Layout
 - `agent/recon.py` reconcile and compute; `report.py` markdown; `draft.py` email (mock template or LLM via AI_PROVIDER mock|anthropic|groq; model names from env); `gate.py` approval gate; `cli.py` terminal flow; `models.py` list Groq models; `eval_drafts.py` measures the AI drafter (`python -m agent.eval_drafts 10`).
@@ -25,7 +25,7 @@ Built by Adi (solo, AI engineer). Plain, simple English in explanations. Be dire
 Total at risk $56,178.00 (32.5%): not complete $40,052.00 (8 lines), status vs dates conflict $10,472.50 (04433, 04434), over PO $5,653.50 (04435, 04436, 04437). Six -R2 refs to confirm. Line sum equals stated total. Plan: pay now $113,006.00 + confirm first $3,745.50 (-R2 lines not already held) + hold $56,178.00 = $172,929.50. `/api/export.csv` downloads the 17-row dispute list.
 
 ## Status
-Done: recon, gate, tests, API, two-page web UI (analyst + approver), plan strip, CSV export, npm run dev, repo pushed. Real-LLM mode verified on Adi's machine with Groq openai/gpt-oss-120b (eval: 10 of 10 drafts passed every check). Fonts and layout confirmed on his screen.
+Done: recon, gate, tests, API, two-page web UI (analyst + approver), plan strip, CSV export, upload of another invoice from the page (`/api/analyse`, vendor lock keeps drafting to Corridor Line only), npm run dev, repo pushed. Tag `stable-v1` (local) = version before the upload feature. Real-LLM mode verified on Adi's machine with Groq openai/gpt-oss-120b (eval: 10 of 10 drafts passed every check). Fonts and layout confirmed on his screen.
 Not done: nothing deployed (deliberate: confidential data); video not recorded; not yet submitted.
 
 ## Next, in order

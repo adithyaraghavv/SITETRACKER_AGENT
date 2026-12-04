@@ -3,7 +3,7 @@
 Run (Python 3.10+, no installs needed):
 
     python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 27 tests
+    python3 -m pytest -q tests    # 30 tests
 
 Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
 Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example` to `.env` (git-ignored, read automatically), set `AI_PROVIDER` (groq or anthropic) and the key and model, then restart the server.
@@ -19,7 +19,8 @@ Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.exampl
 - Say: "It found $56,178 (32.5%) of a $172,929.50 invoice that should not be paid as billed."
 - Piped or non-interactive runs never send. That is on purpose.
 - Edit the draft: open `agent/gate.py`, use `Gate.edit()`; approval clears and must be given again.
-- Swap the CSVs in `data/` for another invoice; same column names needed.
+- Check another invoice from the page: **Check a different invoice**, drop the three CSVs (any order, the page sorts them), **Analyse these files**. Same column names as the sample files. Files are not saved. **Back to the sample files** returns to `data/`.
+- The email is locked to ap@corridorline.example. An invoice from another vendor is analysed, but drafting is switched off for it until a vendor list exists.
 
 ## Extras
 - Page headline gives a plan: pay now $113,006.00, confirm first $3,745.50, hold $56,178.00. **Download dispute list (CSV)** gives the VP the 17 lines to action.

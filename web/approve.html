@@ -58,18 +58,18 @@ const NAMES={drafted:"Draft written",approved:"Approved",sent:"Sent",edited_appr
 let cur=null,msg="",msgc="";   // cur = the draft shown; msg = last result of a click
 const say=(t,c="")=>{msg=t;msgc=c;const s=$("st");if(s){s.textContent=t;s.className="state "+c}};
 
-async function figures(){try{const r=await api("/api/analysis"),s=r.summary;
+async function figures(){try{const r=await api("/api/analysis"),s=r.summary;if(window.setBrand)setBrand(r.meta["Invoice No"]||"");
  $("figs").innerHTML=`<div class="fig"><b>${M(s.total_at_risk)}</b><span>should not be paid as billed (${s.pct_of_invoice}% of ${M(r.checks.stated_total)})</span></div>`+
  `<div class="fig"><b>${M(s.dispute)}</b><span><i style="background:var(--fiber)"></i>work not done</span></div>`+
  `<div class="fig"><b>${M(s.verify)}</b><span><i style="background:var(--check)"></i>needs a field check</span></div>`+
  `<div class="fig"><b>${M(s.overage)}</b><span><i style="background:var(--scope)"></i>over the PO</span></div>`}catch(e){}}
 
 function paint(d){            // rebuild the card only when the text or status changes, so the checkbox is not lost mid-click
- const key=d?d.hash+d.status:"none";if(paint.key===key)return;paint.key=key;
+ const key=d?d.hash+d.status:"none";if(paint.key===key)return;paint.key=key;figures();
  if(!d){$("lede").textContent="Nothing is waiting. Write a draft on the analysis page first.";$("slot").innerHTML=`<p class="empty">No drafts yet. <a href="index.html">Go to the analysis page</a>.</p>`;return}
  $("lede").textContent=d.status=="sent"?"This email has been sent.":"Read the email below. Your approval covers this exact text. If the writer changes one character, you approve again.";
  const done=d.status=="sent";
- $("slot").innerHTML=`<section class="letter" aria-label="Draft email"><div class="meta"><span>To</span><b>${esc(d.to)}</b><span>Subject</span><b>${esc(d.subject)}</b><span>Status</span><span><span class="badge ${d.status}">${d.status=="pending"?"Waiting for approval":d.status}</span> &nbsp;code ${d.hash}</span>${d.source?`<span>Written</span><span class="src ${d.source.kind}" style="margin:0">${esc(d.source.text)}</span>`:""}</div>
+ $("slot").innerHTML=`<section class="letter" aria-label="Draft email"><div class="meta">${d.invoice?`<span>Invoice</span><b>${esc(d.invoice)}</b>`:""}<span>To</span><b>${esc(d.to)}</b><span>Subject</span><b>${esc(d.subject)}</b><span>Status</span><span><span class="badge ${d.status}">${d.status=="pending"?"Waiting for approval":d.status}</span> &nbsp;code ${d.hash}</span>${d.source?`<span>Written</span><span class="src ${d.source.kind}" style="margin:0">${esc(d.source.text)}</span>`:""}</div>
  <pre class="msg" tabindex="0">${esc(d.body)}</pre>
  <label class="read"><input type="checkbox" id="rd" ${d.status!="pending"?"disabled":""}> I have read this email</label>
  <div class="acts"><button class="b main" id="ap" disabled>Approve</button><button class="b send" id="sd" ${d.status=="approved"?"":"disabled"}>Send email</button><button class="b" id="rj" ${done?"disabled":""}>Reject</button></div>
@@ -83,5 +83,5 @@ function paint(d){            // rebuild the card only when the text or status c
 async function log(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-5).map(x=>`<li>${NAMES[x.event]||x.event} (${x.hash||x.draft})${x.reason?" – "+esc(x.reason):""}</li>`).join("")}catch(e){}}
 async function load(){try{const l=await api("/api/drafts");const d=l.length?l[l.length-1]:null;if(d&&cur&&d.draft_id!=cur){msg="";msgc=""}cur=d?d.draft_id:null;paint(d);log()}
  catch(e){$("lede").textContent=explain(e)}}
-figures();load();setInterval(load,2000);
+load();setInterval(load,2000);
 </script><script src="nav.js"></script></body></html>
