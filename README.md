@@ -1,54 +1,88 @@
-# Invoice reconciliation agent (Corridor Line CLC-26-0342)
+# Invoice check agent
 
-Run (Python 3.10+, no installs needed):
+Checks a subcontractor invoice against Sitetracker, shows how much should not be paid, drafts a dispute email to the subcontractor, and **will not send anything until a person approves that exact email.**
 
-    python3 -m agent.cli          # reconcile, show findings, show draft, ask a human to approve
-    python3 -m pytest -q tests    # 30 tests
+Built for the Sitetracker AI Demo Engineer exercise: Riverton Broadband Partners, invoice **CLC-26-0342** from Corridor Line Construction ($172,929.50, 40 lines, PO-2026-0117).
 
-Output goes to `out/`: `findings.md`, `draft_email.txt`, `send_log.jsonl`.
-Default is mock mode (no keys, offline). For a real LLM draft: copy `.env.example` to `.env` (git-ignored, read automatically), set `AI_PROVIDER` (groq or anthropic) and the key and model, then restart the server.
+## The result
 
-## What happens
-1. Code reads the 3 exports, cleans job refs ("04401", "4432-R2"), joins invoice, jobs and PO lines.
-2. Code finds the problems and adds up the dollars. The AI never does maths.
-3. A draft email to ap@corridorline.example is written (template, or LLM in real mode; LLM figures are checked against code's figures).
-4. **A human must type `APPROVE <code>`**. The code is a hash of the exact To/Subject/Body. Change one character and the approval is void.
-5. Only then does the stub `send_email` run. Everything is logged.
+> **$56,178.00 (32.5%) of this $172,929.50 invoice should not be paid as billed.**
 
-## For the Sales Engineer
-- Say: "It found $56,178 (32.5%) of a $172,929.50 invoice that should not be paid as billed."
-- Piped or non-interactive runs never send. That is on purpose.
-- Edit the draft: open `agent/gate.py`, use `Gate.edit()`; approval clears and must be given again.
-- Check another invoice from the page: **Check a different invoice**, drop the three CSVs (any order, the page sorts them), **Analyse these files**. Same column names as the sample files. Files are not saved. **Back to the sample files** returns to `data/`.
-- The email is locked to ap@corridorline.example. An invoice from another vendor is analysed, but drafting is switched off for it until a vendor list exists.
+| What | Amount | Lines |
+|---|---|---|
+| Billed in full, but Sitetracker does not show the work as done | $40,052.00 | 8 |
+| Sitetracker contradicts itself (In Progress, but has completion dates) | $10,472.50 | 2 |
+| Quantity billed above the purchase order (only the extra counted) | $5,653.50 | 3 |
+| "-R2" refs that may be re-bills (asked to confirm, not disputed) | | 6 |
 
-## Extras
-- Page headline gives a plan: pay now $113,006.00, confirm first $3,745.50, hold $56,178.00. **Download dispute list (CSV)** gives the VP the 17 lines to action.
-- `python -m agent.models` lists the chat models your Groq key can use.
-- `python -m agent.eval_drafts 10` runs the AI drafter 10 times, 22 seconds apart (free tiers allow about 3 drafts a minute), and reports how many passed every check, how many a check rejected and why, and how many were just rate limited. Needs `AI_PROVIDER=groq`. Writes `out/eval_drafts.md`. Takes about 4 minutes.
+Payment plan shown on the page: **pay now $113,006.00, confirm first $3,745.50, hold $56,178.00** (adds up to the invoice total).
 
-## Web app: two pages (the main flow)
-Run `npm run dev`, then open two tabs:
-- http://127.0.0.1:5173/index.html is the **analyst** page: findings, Write draft, edit. It cannot approve or send.
-- http://127.0.0.1:5173/approve.html is the **approver** page (the VP): reads the exact email, ticks "I have read this", Approve, then Send. Approval covers that exact text; an edit on the analyst page sends the draft back to "waiting".
-The terminal flow above is optional.
+## Start in 3 minutes
 
-## Web app (backend + frontend)
-Backend (Python standard library only, nothing to install): `python3 server.py` (port 8000, or `PORT`).
-Frontend: static files in `web/`. Open with `cd web && python3 -m http.server 5173`, then http://127.0.0.1:5173.
-Deploy: backend on Railway/Render (start command `python3 server.py`, set `ALLOWED_ORIGIN` to your Netlify URL and optionally `ACCESS_TOKEN`);
-frontend on Netlify (publish dir `web`), edit `web/config.js` with the backend URL (and the same token).
-Note: the backend keeps drafts in memory. Run a single instance.
+You need **Python 3.10+** and **Node 18+**. Nothing else to install.
 
-## Data
-The three exercise CSVs are marked Confidential by Sitetracker, so they are not in this repo. Before running, copy them from the exercise zip (`AI Demo Engineer Exercise.zip`) into `data/` with these exact names:
+1. Get the code:
 
-    data/CorridorLine_Invoice_MAR2026.csv
-    data/sitetracker_jobs_export.csv
-    data/sitetracker_po_lines_export.csv
+       git clone https://github.com/adithyaraghavv/SITETRACKER_AGENT.git
+       cd SITETRACKER_AGENT
 
-Without them the tests and the app fail with `FileNotFoundError`.
+2. Copy the three CSVs from the exercise zip into `data/` with these exact names (they are confidential, so they are not in the repo):
 
-## One command (needs Node and Python)
-    npm run dev      # starts the API on 8000 and the web page on 5173, then open http://127.0.0.1:5173
-    npm test         # runs the Python tests
+       data/CorridorLine_Invoice_MAR2026.csv
+       data/sitetracker_jobs_export.csv
+       data/sitetracker_po_lines_export.csv
+
+3. Start it:
+
+       npm run dev
+
+4. Open two browser tabs:
+   - **Analysis** (the person checking the invoice): http://127.0.0.1:5173/index.html
+   - **Approval** (the VP): http://127.0.0.1:5173/approve.html
+
+5. On Analysis, click **Write draft**. On Approval, read it, tick **I have read this email**, click **Approve**, then **Send email**.
+
+It works with no API key: the email comes from a built-in template. To have an AI write the wording, see [the user guide](docs/USER_GUIDE.md#3-turn-on-ai-drafting-optional).
+
+## What it does
+
+- **Reconciles** every invoice line against Sitetracker job records and PO lines.
+- **Shows the money**: headline figure, payment plan, a bar of all 40 lines, and the problem lines grouped by reason.
+- **Exports** the dispute list as a CSV for the team to work through.
+- **Drafts** a polite, specific email to `ap@corridorline.example`. It never accuses the vendor.
+- **Requires a real approval** on a separate page. The approval covers the exact text; one changed character and it must be approved again.
+- **Logs** every step, including blocked attempts, to `out/send_log.jsonl`.
+- **Checks another invoice**: drop three new CSVs on the page, no restart.
+
+## Documents
+
+| Read this | If you want to |
+|---|---|
+| [HANDOFF.md](HANDOFF.md) | Run the demo for a prospect (Sales Engineer guide) |
+| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | The 5-minute talk track, minute by minute |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Set it up, use every feature, fix common problems |
+| [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | Understand the checks, the AI step and the approval gate |
+| [NOTE.md](NOTE.md) | What broke, what was faked, what is next, how AI was checked |
+| [PROMPT.txt](PROMPT.txt) | The exact instructions given to the AI |
+
+## Project layout
+
+    agent/recon.py        reads the files, runs the checks, does all the maths (exact decimals)
+    agent/draft.py        writes the email: template, or AI wording checked by code
+    agent/gate.py         the approval gate; the only place send_email exists
+    agent/cli.py          terminal version of the whole flow
+    agent/report.py       findings as markdown
+    agent/models.py       lists the AI models your Groq key can use
+    agent/eval_drafts.py  runs the AI drafter many times and reports the pass rate
+    server.py             local web API (Python standard library)
+    web/                  the two pages: index.html (analysis), approve.html (approval)
+    dev.js                starts the API and the pages with one command
+    tests/                30 tests
+    PROMPT.txt            the AI instructions (same as prompts/system_prompt.txt)
+
+## Tests
+
+    pip install pytest      # once; the app itself needs no installs
+    npm test                # or: python -m pytest -q tests
+
+30 tests, including attempts to get around the approval (no person, wrong code, edit after approval, wrong recipient, sending twice) and a check that the agent code has no way to call `send_email`.
