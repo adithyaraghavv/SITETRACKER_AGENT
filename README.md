@@ -12,6 +12,19 @@
 
 ---
 
+## Start here
+
+| You are | Read this | Time |
+|---|---|---|
+| **A Sales Engineer** running the demo for a prospect | [HANDOFF.md](HANDOFF.md), then [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | 10 min |
+| **Reviewing the build** | This page, then [NOTE.md](NOTE.md) and [PROMPT.txt](PROMPT.txt) | 10 min |
+| **Setting it up** on a laptop | [Quick start](#quick-start) below, or the full [user guide](docs/USER_GUIDE.md) | 3 min |
+| **An engineer** changing the checks, the AI step or the gate | [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | 15 min |
+
+> **Sales Engineers:** you do not need the diagrams further down. `HANDOFF.md` has the story, the 5-minute demo, the questions prospects ask with answers, and what not to promise.
+
+---
+
 ## The headline
 
 Riverton Broadband Partners' VP of Construction believes they pay for work that was never done. Invoice **CLC-26-0342** from Corridor Line Construction: 40 lines, **$172,929.50**, against PO-2026-0117.
