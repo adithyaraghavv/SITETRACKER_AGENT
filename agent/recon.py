@@ -1,5 +1,5 @@
 """Deterministic reconciliation. All dollar figures come from here, never from the LLM."""
-import csv, re, tempfile
+import csv, re, tempfile, time
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -76,6 +76,7 @@ def reconcile(invoice=None, jobs=None, pols=None):
     invoice = invoice or DATA / "CorridorLine_Invoice_MAR2026.csv"
     jobs = jobs or DATA / "sitetracker_jobs_export.csv"
     pols = pols or DATA / "sitetracker_po_lines_export.csv"
+    t0 = time.perf_counter()
     missing = [Path(x).name for x in (invoice, jobs, pols) if not Path(x).exists()]
     if missing:
         raise FileNotFoundError("Missing data file(s): " + ", ".join(missing) + f". Copy them from the exercise zip into {DATA} with exactly these names.")
@@ -83,17 +84,20 @@ def reconcile(invoice=None, jobs=None, pols=None):
     J = _by(jobs, "sitetracker__Job_Number__c")
     P = _by(pols, "sitetracker__st_Job__r.sitetracker__Job_Number__c")
     F = []  # findings
+    n = 0   # how many individual checks ran, for the run summary on the page
     def add(cat, line, amount, why, **kw):
         F.append(dict(category=cat, job=line["job"], ref=line["raw_ref"], item=line["item"],
                       location=line["location"], amount=amount, why=why, **kw))
     sum_lines = sum((l["total"] for l in items), D(0))
     checks = {"stated_total": stated, "sum_of_lines": sum_lines, "total_matches": stated == sum_lines, "line_count": len(items)}
     for l in items:
+        n += 2   # the line adds up; the job exists in Sitetracker
         if l["qty"] * l["rate"] != l["total"]:
             add("arithmetic", l, l["total"] - l["qty"] * l["rate"], f"qty x rate = {l['qty']*l['rate']} but line says {l['total']}")
         j, p = J.get(l["job"]), P.get(l["job"])
         if not j:
             add("unknown_job", l, l["total"], "Job not found in Sitetracker export"); continue
+        n += 2   # status; a PO line exists
         st = j["sitetracker__Job_Status__c"]
         done = j["sitetracker__Actual_End__c"] or j["sitetracker__st_Job_Completion_Date__c"]
         if st != "Completed":
@@ -103,6 +107,7 @@ def reconcile(invoice=None, jobs=None, pols=None):
                 add("not_complete", l, l["total"], f"Billed in full but Sitetracker status is {st}.", status=st)
         if not p:
             add("no_po_line", l, l["total"], "No PO line for this job"); continue
+        n += 4   # quantity, rate, work item, suffix
         pq, pp = C(p["sitetracker__Quantity__c"]), C(p["sitetracker__Unit_Price__c"])
         if l["qty"] > pq:
             add("qty_over_po", l, (l["qty"] - pq) * l["rate"], f"Billed {l['qty']} {l['uom']} vs PO {pq}. Over by {l['qty']-pq}.", po_qty=pq, billed_qty=l["qty"], uom=l["uom"])
@@ -127,6 +132,17 @@ def reconcile(invoice=None, jobs=None, pols=None):
     suffix_jobs = {f["job"] for f in F if f["category"] == "verify_suffix"}
     summary["confirm_first"] = sum((max(l["total"] - held.get(l["job"], D(0)), D(0)) for l in items if l["job"] in suffix_jobs), D(0))
     summary["pay_now"] = sum_lines - summary["total_at_risk"] - summary["confirm_first"]
-    return dict(vendor=first_line(invoice), meta=meta, checks=checks, findings=F, summary=summary, jobs_not_invoiced=not_billed, items=items)
+    # The Sitetracker records behind each line, so a person can see the evidence for every finding.
+    ev = {}
+    for l in items:
+        j, p = J.get(l["job"]), P.get(l["job"])
+        ev[l["job"]] = dict(
+            job=j and dict(number=j["sitetracker__Job_Number__c"], status=j["sitetracker__Job_Status__c"], start=j.get("sitetracker__Scheduled_Start__c", ""),
+                           end=j["sitetracker__Actual_End__c"], done=j["sitetracker__st_Job_Completion_Date__c"]),
+            po=p and dict(line=p.get("Name", ""), po=p.get("sitetracker__st_Purchase_Order__r.Name", ""), item=p["Work_Item_Code__c"],
+                          qty=C(p["sitetracker__Quantity__c"]), price=C(p["sitetracker__Unit_Price__c"]), amount=C(p["sitetracker__Amount__c"]) if p.get("sitetracker__Amount__c") else None))
+    run = dict(lines=len(items), jobs=len(J), pols=len(P), joined=sum(1 for l in items if l["job"] in J and l["job"] in P),
+               suffix=sum(1 for l in items if l["suffix"]), checks=n, issues=len(F), ms=round((time.perf_counter() - t0) * 1000, 1))
+    return dict(vendor=first_line(invoice), meta=meta, checks=checks, findings=F, summary=summary, jobs_not_invoiced=not_billed, items=items, evidence=ev, run=run)
 
 def money(x): return f"${D(x):,.2f}"

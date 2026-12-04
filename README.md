@@ -4,7 +4,7 @@
 
 **Reconciles a subcontractor invoice against Sitetracker, finds the money that should not be paid,<br>drafts the dispute, and cannot send a word until a person approves that exact email.**
 
-![Python](https://img.shields.io/badge/python-3.10%2B-17212b) ![Dependencies](https://img.shields.io/badge/dependencies-none%20%28stdlib%29-1f6f4a) ![Tests](https://img.shields.io/badge/tests-30%20passing-1f6f4a) ![AI drafts](https://img.shields.io/badge/AI%20drafts-20%2F20%20passed%20checks-2f6db5) ![Human approval](https://img.shields.io/badge/send-human%20approval%20required-f25c05)
+![Python](https://img.shields.io/badge/python-3.10%2B-17212b) ![Dependencies](https://img.shields.io/badge/dependencies-none%20%28stdlib%29-1f6f4a) ![Tests](https://img.shields.io/badge/tests-31%20passing-1f6f4a) ![AI drafts](https://img.shields.io/badge/AI%20drafts-20%2F20%20passed%20checks-2f6db5) ![Human approval](https://img.shields.io/badge/send-human%20approval%20required-f25c05)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [The approval gate](#the-approval-gate) · [SE handoff](HANDOFF.md) · [User guide](docs/USER_GUIDE.md) · [Deep dive](docs/HOW_IT_WORKS.md)
 
@@ -101,7 +101,7 @@ flowchart LR
     end
 
     subgraph OUT["What the analyst sees"]
-        PAGE["Analysis page<br/>headline · plan · bar · lists"]
+        PAGE["Analysis page<br/>headline · agent run · strip · evidence"]
         CSV["Dispute list CSV"]
     end
 
@@ -140,7 +140,7 @@ flowchart TB
     subgraph BROWSER["Browser"]
         A["index.html<br/>Analysis"]
         B["approve.html<br/>Approval"]
-        N["nav.js<br/>top bar · plain errors"]
+        N["nav.js + style.css<br/>top bar · steps · plain errors"]
     end
 
     subgraph API["server.py · local API · standard library"]
@@ -303,10 +303,12 @@ On rejection the template is used and the page says why. A fallback is never sil
 |---|---|
 | **Reconciliation** | Every line against job status, dates, PO quantity and PO price. Messy refs normalised. Invoice total tied to the cent. |
 | **Payment plan** | Pay now / confirm first / hold, adding up to the invoice. |
-| **Visual invoice** | All 40 lines as one bar, width = dollars, colour = issue. Hover for detail, click to jump to the line. |
+| **Agent run** | The steps the agent ran, with real counts: 40 lines matched, 320 checks, 19 issues, total tied, time taken. |
+| **Visual invoice** | All 40 lines as one strip, width = dollars, colour = issue. Hover for detail. |
+| **Evidence panel** | Click any line: the invoice line, the Sitetracker job and the PO line side by side, the field that disagrees highlighted. |
 | **Dispute list export** | CSV with action, issue, amount, what to ask for, and our record. Opens in Excel. |
 | **Dispute email** | Plain English, one ask per section, never accusing. Template, or AI wording checked by code. |
-| **Two-person approval** | Separate analyst and approver pages, fingerprint-bound approval, live status on both. |
+| **Two-person approval** | Separate analyst and approver pages, fingerprint-bound approval, live status on both. Approval stamp, "approval void" after an edit, sent receipt. |
 | **Check another invoice** | Drop three CSVs on the page in any order; it identifies each file and explains mistakes in plain words. Nothing saved. |
 | **Audit log** | Every event, including blocked attempts, in `out/send_log.jsonl`. |
 | **Terminal mode** | `python -m agent.cli`: the whole flow, approval by typed code. |
@@ -340,9 +342,9 @@ agent/
   models.py        list the Groq models a key can use
   eval_drafts.py   measure the AI drafter
 server.py          local API, standard library only
-web/               index.html (analysis) · approve.html (approval) · nav.js · config.js
+web/               index.html (analysis) · approve.html (approval) · nav.js · style.css · config.js
 dev.js             starts API and pages together: npm run dev
-tests/             30 tests
+tests/             31 tests
 PROMPT.txt         the AI instructions, as plain text
 ```
 
@@ -353,7 +355,7 @@ pip install pytest   # once, only for the tests
 npm test             # or: python -m pytest -q tests
 ```
 
-30 tests. They cover the figures, the joins, the buckets adding up, every route around the approval gate, the AI draft guards, the CSV export, uploads and the vendor lock.
+31 tests. They cover the figures, the joins, the buckets adding up, every route around the approval gate, the AI draft guards, the CSV export, uploads and the vendor lock.
 
 ## Documents
 

@@ -36,13 +36,13 @@ The full minute-by-minute script is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md). The sho
 | Time | Do | Say |
 |---|---|---|
 | 0:00 | Analysis tab, top of page | "One invoice, $172,929.50. The VP thinks they pay for work not done. Let's check every line." |
-| 0:30 | Point at the headline and the plan strip | "$56,178, a third of it, should not be paid as billed. Pay $113,006 now, confirm $3,745.50, hold the rest." |
-| 1:00 | Hover the orange blocks on the bar, then scroll the first list | "Orange is work Sitetracker does not show as done. 04429: $15,000, still In Progress. 04438 was Cancelled and still billed." |
+| 0:30 | Point at the agent run, the headline and the plan | "It read 3 files, matched all 40 lines, ran 320 checks. $56,178, a third of the invoice, should not be paid as billed. Pay $113,006 now, confirm $3,745.50, hold the rest." |
+| 1:00 | Click the big orange block (04429), then scroll the first table | "Here is the evidence: their invoice line, our Sitetracker job and the PO line side by side. 04429: $15,000, still In Progress. 04438 was Cancelled and still billed." |
 | 2:00 | Yellow group | "These two I did **not** dispute. Sitetracker says In Progress but has completion dates. Our own data disagrees, so we ask for evidence instead of accusing." |
 | 2:30 | Click **Download dispute list (CSV)** | "This is what the VP hands her team on Monday." |
-| 2:45 | Click **Write draft** | "Every number comes from code, not the AI. Note there is no Send button on this page." |
+| 2:45 | Click **Write draft** | "Watch the checks: every number comes from code, not the AI. Note there is no Send button on this page." |
 | 3:15 | Approval tab: read, tick, **Approve**, **Send email** | "Only a person on this page can send, and only this exact text." |
-| 3:50 | Write another draft, approve it, then edit one word on Analysis | "Change one character and the approval is gone. It goes back to waiting." |
+| 3:50 | Write another draft, approve it, then edit one word on Analysis | "Change one character and the approval is void. Both pages say so." |
 | 4:30 | Optional: **Check a different invoice**, drop three files | "You can run this on your own export." |
 | 4:45 | Close | "What's faked: the email send and the data feed. Next: live Sitetracker and approval in Slack. What we'd never build: auto-send." |
 

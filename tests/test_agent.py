@@ -266,3 +266,15 @@ def test_upload_through_the_api_and_the_vendor_lock(tmp_path):
         code, a = post("/api/analyse/reset", {}); assert code == 200 and a["input"]["source"] == "sample"
     finally:
         srv.shutdown(); srv.server_close(); server.STATE.update(r=None, files=None)
+
+def test_run_summary_evidence_and_draft_checklist():
+    from agent.draft import checklist, mock_draft
+    r = reconcile()
+    u = r["run"]
+    assert (u["lines"], u["jobs"], u["pols"], u["joined"], u["suffix"], u["checks"], u["issues"]) == (40, 40, 40, 40, 6, 320, 19)
+    e = r["evidence"]["JOB-04435"]
+    assert e["job"]["status"] == "Completed" and e["po"]["qty"] == D("900")
+    d = mock_draft(r)
+    assert all(c["ok"] for c in checklist(d, r))
+    bad = dict(d, body=d["body"].replace("04426", "").replace("corrected invoice", "") + " This is fraud. $999.99")
+    assert [c["ok"] for c in checklist(bad, r)] == [False, False, False, True, False]

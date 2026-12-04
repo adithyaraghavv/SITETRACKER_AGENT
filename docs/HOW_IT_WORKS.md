@@ -125,9 +125,9 @@ Tests try each way around it: no person, wrong approval code, edit after approva
 | Method and path | What it does |
 |---|---|
 | `GET /health` | Is the server up |
-| `GET /api/analysis` | Findings, summary, plan, lines for the bar |
+| `GET /api/analysis` | Findings, summary, plan, every line, the Sitetracker job and PO line behind each line, and the run counts |
 | `GET /api/export.csv` | The dispute list as CSV |
-| `GET /api/drafts` | Drafts with status (pending, approved, sent) |
+| `GET /api/drafts` | Drafts with status (pending, approved, sent) and the checks each one passes |
 | `GET /api/log` | Last 20 log events |
 | `POST /api/analyse` | Analyse three uploaded files (`invoice`, `jobs`, `pols` as text) |
 | `POST /api/analyse/reset` | Go back to the sample files in `data/` |

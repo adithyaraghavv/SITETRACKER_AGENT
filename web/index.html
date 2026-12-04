@@ -1,183 +1,236 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invoice CLC-26-0342 check</title><script src="config.js"></script>
+<title>Invoice check</title><script src="config.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4/400.css">
-<style>
-/* Palette follows utility locate-paint colours: orange = telecom/fiber (what is wrong), yellow = check, blue = over scope. */
-:root{--paper:#eceff1;--sheet:#fbfbf9;--ink:#17212b;--mute:#58656f;--rule:#c8cfd5;--fiber:#f25c05;--check:#e3b505;--scope:#2f6db5;--clean:#d3d9de;--ok:#1f6f4a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding:28px 28px 64px}
-h1{font:600 30px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 6px;max-width:30ch;letter-spacing:-.01em}
-.lede{margin:0 0 22px;color:var(--mute);max-width:62ch;font-size:16px}
-.who{margin:0 0 26px;color:var(--mute);font-size:14px}
-/* the invoice as one bar: width = dollars */
-.bar{display:flex;gap:2px;height:64px;margin:0}
-.seg{flex:0 1 auto;min-width:2px;border:0;padding:0;background:var(--clean);cursor:pointer;position:relative;transform-origin:left;border-radius:1px}
-.seg:hover,.seg:focus-visible{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
-.seg.hl{outline:3px solid var(--ink);outline-offset:1px;z-index:2}
-.legend{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0 0;font-size:14px}
-.legend span{display:inline-flex;gap:8px;align-items:center}.legend i{width:14px;height:14px;display:inline-block}
-.tip{margin:8px 0 0;min-height:22px;font-size:14px;color:var(--mute)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:44px;margin-top:30px;align-items:start}
-@media(max-width:1020px){.cols{grid-template-columns:1fr}}
-@media(max-width:600px){td.site{display:none}td.job{width:64px}}
-h2{font:600 18px/1.3 "IBM Plex Sans Condensed",sans-serif;margin:0}
-.grp{margin:0 0 30px}
-.grp header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
-.grp header .sum{font-weight:600;font-variant-numeric:tabular-nums}
-.grp p.why{margin:6px 0 4px;color:var(--mute);max-width:64ch}
-table{width:100%;border-collapse:collapse}
-td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-td.job{width:84px;font-weight:600;font-variant-numeric:tabular-nums}td.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;padding-right:0}
-td.site{width:170px;color:var(--mute)}
-tr.hl td{background:#fff3c4}
-.foot{color:var(--mute);max-width:64ch;margin:0}
-/* the email, set as a letter */
-.letter{position:sticky;top:18px;background:var(--sheet);border:1px solid var(--rule);padding:26px 28px 22px;box-shadow:0 1px 0 var(--rule)}
-.letter h2{margin-bottom:12px}
-.to{margin:0 0 4px;color:var(--mute);font-size:14px}
-.letter input.subj{width:100%;border:0;border-bottom:1px solid var(--rule);background:transparent;font:600 16px "IBM Plex Sans Condensed",sans-serif;padding:6px 0;margin-bottom:12px;color:var(--ink)}
-.letter textarea{width:100%;height:420px;border:0;background:transparent;resize:vertical;font:400 15px/1.6 "Source Serif 4",Georgia,serif;color:var(--ink);padding:0}
-.letter input:disabled,.letter textarea:disabled{color:var(--mute)}
-.letter input:focus-visible,.letter textarea:focus-visible,button:focus-visible,.read input:focus-visible{outline:3px solid var(--scope);outline-offset:2px}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-button.b{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;cursor:pointer;border-radius:2px}
-button.b.main{background:var(--ink);color:#fff}button.b.send{background:var(--ok);border-color:var(--ok);color:#fff}
-a.b{text-decoration:none;display:inline-block;border:1px solid var(--ink);color:var(--ink);padding:9px 14px;font:600 14px "IBM Plex Sans Condensed",sans-serif;border-radius:2px}a.b:hover{background:var(--ink);color:#fff}a.b[hidden]{display:none}
-button.b:disabled{opacity:.35;cursor:not-allowed}
-.read{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px}.read input{width:17px;height:17px}
-.state{margin:14px 0 0;padding-left:12px;border-left:4px solid var(--rule);font-size:14px;min-height:22px}
-.state.ok{border-color:var(--ok)}.state.bad{border-color:var(--fiber)}
-.fine{color:var(--mute);font-size:13px;margin:14px 0 0}
-.trail{margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:no-preference){.seg{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleX(0)}}}
-.top{display:flex;gap:26px;align-items:baseline;max-width:1240px;margin:0 auto;padding:14px 28px 0;font-size:14px;border-bottom:1px solid var(--rule)}
-.top .brand{font-weight:600;margin-right:auto}.top .brand i{font-style:normal;font-weight:400;color:var(--mute);margin-left:8px}
-.top a{color:var(--mute);text-decoration:none;padding:0 0 10px;border-bottom:3px solid transparent;margin-bottom:-1px}
-.top a:hover{color:var(--ink)}.top a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
-.top .cnt{display:inline-block;margin-left:6px;padding:0 7px;background:var(--check);color:var(--ink);font-size:12px;font-weight:600;border-radius:9px}
-.top .cnt[hidden]{display:none}
-.plan{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:0 18px;align-items:start;margin:0 0 26px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
-.plan>div{padding:10px 0}.plan b{display:block;font:600 24px "IBM Plex Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.plan span{color:var(--mute);font-size:13px;display:block;max-width:30ch}.plan i{display:inline-block;width:10px;height:10px;margin-right:6px}
-.plan .dl{align-self:center}
-@media(max-width:760px){.plan{grid-template-columns:1fr}}
-.src{margin:6px 0 0;font-size:13px;color:var(--mute)}.src.fallback,.src.rate_limited{color:#9a3d00}
-.intake{margin:0 0 22px;border:1px solid var(--rule);background:var(--sheet);padding:12px 16px}
-.inhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}.inhead #inwhat{margin-right:auto;color:var(--mute)}
-.inhead button[hidden]{display:none}.indrop{margin-top:12px}.indrop[hidden]{display:none}
-.dz{display:block;border:2px dashed var(--rule);padding:20px;text-align:center;cursor:pointer;color:var(--mute)}
-.dz.over,.dz:focus-within,.dz:hover{border-color:var(--ink);color:var(--ink)}.dz u{color:var(--scope)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.slots{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:14px}
-.slots li{border-top:3px solid var(--rule);padding:6px 0}.slots li.ok{border-color:var(--ok)}.slots b{display:block}.slots span{color:var(--mute);word-break:break-all}
-@media(max-width:760px){.slots{grid-template-columns:1fr}}
-.intake .state:empty{display:none}
-</style></head><body><div class="wrap">
-<h1 id="h1">Reading the invoice…</h1>
-<p class="lede" id="lede"></p>
-<p class="who" id="who"></p>
-<section class="intake" aria-label="Choose the invoice files">
- <div class="inhead"><span id="inwhat">Checking the sample files that came with the exercise.</span>
-  <button class="b" id="inreset" hidden>Back to the sample files</button><button class="b" id="inopen">Check a different invoice</button></div>
- <div class="indrop" id="indrop" hidden>
-  <label class="dz" id="dz" for="infiles">Drop the three CSV files here, or <u>choose files</u>.<br><small>The invoice, the Sitetracker jobs export and the PO lines export. Any order: the page works out which is which.</small>
-   <input class="sr" type="file" id="infiles" accept=".csv,text/csv" multiple></label>
-  <ul class="slots" id="slots"></ul>
-  <div class="acts"><button class="b main" id="inrun" disabled>Analyse these files</button><button class="b" id="incancel">Cancel</button></div>
-  <p class="state" id="instate"></p>
-  <p class="fine">The files are read by your local server for this analysis only. They are not saved.</p>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main>
+<div class="asphalt">
+ <section class="in hero">
+  <div>
+   <h1 id="h1">Reading the invoice…</h1>
+   <p class="lede" id="lede"></p>
+   <div class="src"><span class="tie" id="tie" hidden></span><span id="files"></span>
+    <button class="link" id="up">Check a different invoice</button><button class="link" id="reset" hidden>Back to the sample files</button><button class="link" id="csv" hidden>Download dispute list (CSV)</button></div>
+  </div>
+  <div class="right"><ol class="run" id="runlog" aria-label="Agent run"></ol><div class="plan" id="plan"></div></div>
+ </section>
+ <section class="in"><div class="drop" id="drop" hidden>
+  <label for="fi"><b>Drop the three CSV files here</b>, or <span class="link">choose files</span>. The invoice, the Sitetracker jobs export and the PO lines export, in any order: each file is recognised by its columns.
+   <input class="sr" type="file" id="fi" accept=".csv,text/csv" multiple></label>
+  <div class="slots" id="slots"></div>
+  <div class="row"><button class="btn main" id="run" disabled>Analyse these files</button><button class="btn" id="cx">Cancel</button></div>
+  <p class="state bad" id="instate" hidden></p>
+  <p class="fine">Your local server reads the files for this analysis only. They are not saved.</p>
  </div></section>
-<div class="plan" id="plan"></div>
-<div class="bar" id="bar" role="list" aria-label="Every invoice line, width shows dollars"></div>
-<div class="legend" id="legend"></div><p class="tip" id="tip">Each block is one invoice line. Wider means more money. Select a block to find it in the list.</p>
-<div class="cols"><section id="lists"></section>
-<aside class="letter" aria-label="Email to the subcontractor">
- <h2>Email to Corridor Line</h2><p class="to">To ap@corridorline.example. It goes to an approver first. Nothing is sent from this page.</p>
- <input class="subj" id="subj" aria-label="Subject" disabled><textarea id="body" aria-label="Email body" disabled></textarea>
- <div class="acts"><button class="b main" id="mk">Write draft</button><button class="b" id="sv" disabled>Save changes</button></div>
- <p class="src" id="src"></p>
- <p class="state" id="state">Press Write draft to prepare the email.</p>
- <p class="acts"><a class="b link" id="go" href="approve.html" target="_blank" rel="noopener" hidden>Open the approval page</a></p>
- <p class="fine">The AI only writes drafts. Someone else approves them on a separate page, and the approval covers this exact text, so any edit needs a new approval.</p>
- <ul class="trail" id="log"></ul></aside></div></div>
+ <section class="in strip" aria-label="Every invoice line">
+  <div class="callout" id="callout"></div>
+  <div class="lines" id="lines" role="list" aria-label="Every invoice line, width shows dollars"></div>
+  <div class="legend" id="legend"></div>
+ </section>
+</div>
+<section class="in work">
+ <div id="groups"></div>
+ <aside class="panel" aria-label="Dispute email">
+  <div class="ph"><h2 id="ptitle">Dispute email</h2><span class="badge" id="pst" hidden></span></div>
+  <div class="pb" id="pb"></div>
+  <ol class="log" id="log1" aria-label="Recent activity"></ol>
+ </aside>
+</section>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="ev" id="ev" role="dialog" aria-modal="true" aria-labelledby="evt" hidden></aside>
+<script src="nav.js"></script>
 <script>
-const $=id=>document.getElementById(id),A=window.API_BASE,T=window.ACCESS_TOKEN||"";
-const M=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-const api=async(p,b)=>{const r=await fetch(A+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Access-Token":T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw j;return j};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:"var(--scope)",rate_mismatch:"var(--scope)",verify_suffix:"var(--check)",unknown_job:"var(--check)",no_po_line:"var(--check)",arithmetic:"var(--check)",item_mismatch:"var(--check)"};
 const OTHER=["unknown_job","no_po_line","arithmetic","item_mismatch"];
-const COL={not_complete:"var(--fiber)",verify_status:"var(--check)",qty_over_po:"var(--scope)",rate_mismatch:"var(--scope)",unknown_job:"var(--check)",no_po_line:"var(--check)",arithmetic:"var(--check)",item_mismatch:"var(--check)"};
-const GROUPS=[["not_complete","Billed, but Sitetracker does not show the work as done","Ask for a corrected invoice or proof the work was finished."],
- ["verify_status","Sitetracker disagrees with itself","These jobs say In Progress but carry a completion date. Ask the field team before asking the vendor."],
- ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."],
- ["rate_mismatch","Rate differs from the purchase order","Only the difference per unit is counted."],
- ["other","Could not be matched or do not add up","These are not in the headline figure, and the email draft does not mention them yet. Check them by hand before approving."]];
-let D=null,last="",INVNO="",IN={};
-const state=(t,c="")=>{$("state").textContent=t;$("state").className="state "+c};
-const boot=async()=>render(await api("/api/analysis"));
-function render(r){
- const s=r.summary,tot=+r.checks.stated_total,inp=r.input,V=inp.can_draft?"Corridor Line":(inp.vendor||"The vendor");INVNO=r.meta["Invoice No"]||"invoice";
- document.title=`Invoice ${INVNO} check`;if(window.setBrand)setBrand(INVNO);
- $("inwhat").textContent=inp.source=="upload"?`Checking your files: ${Object.values(inp.files||{}).join(", ")||"uploaded"}.`:"Checking the sample files that came with the exercise.";
- $("inreset").hidden=inp.source!="upload";$("mk").disabled=!inp.can_draft;
- if(inp.can_draft)state("Press Write draft to prepare the email.");else state(`This invoice is from ${inp.vendor}. The email is locked to Corridor Line, so drafting is off until a vendor list is added.`,"bad");
- const nOver=r.findings.filter(f=>f.category=="qty_over_po").length;
- $("h1").textContent=+s.total_at_risk?`${M(s.total_at_risk)} of this ${M(tot)} invoice should not be paid as billed.`:`No lines to dispute in this ${M(tot)} invoice.`;
- $("lede").textContent=`${V} billed ${M(s.dispute)} on jobs Sitetracker does not show as complete.`+(+s.verify?` Another ${M(s.verify)} needs a field check.`:"")+(nOver?` ${nOver} line${nOver==1?" runs":"s run"} past the purchase order by ${M(s.overage)}.`:"");
- $("who").textContent=`Invoice ${r.meta["Invoice No"]} against ${r.meta["PO Reference"]}, billed to ${r.meta["Bill To"]||"Riverton Broadband Partners"}. `+(r.checks.total_matches?"The line total adds up to the stated total.":`The lines add up to ${M(r.checks.sum_of_lines)} but the invoice states ${M(r.checks.stated_total)}.`);
- const byJob={};r.findings.forEach(f=>{if(COL[f.category])(byJob[f.job]=byJob[f.job]||[]).push(f)});
- $("bar").innerHTML=r.lines.map(l=>{const fs=byJob[l.job]||[];const st=fs.find(f=>f.category!="qty_over_po");const ov=fs.find(f=>f.category=="qty_over_po");
-  let bg=st?COL[st.category]:"var(--clean)";if(!st&&ov){const p=100-100*ov.amount/l.total;bg=`linear-gradient(90deg,var(--clean) ${p}%,var(--scope) ${p}%)`}
-  return `<button class="seg" data-ref="${esc(l.ref)}" style="flex-basis:${100*l.total/tot}%;background:${bg}" aria-label="${esc(l.ref)}, ${M(l.total)}"></button>`}).join("");
- $("legend").innerHTML=`<span><i style="background:var(--fiber)"></i>Not done</span><span><i style="background:var(--check)"></i>Needs a field check</span><span><i style="background:var(--scope)"></i>Over the PO</span><span><i style="background:var(--clean)"></i>No issue found</span>`;
- const L=Object.fromEntries(r.lines.map(l=>[l.ref,l]));
- $("bar").onclick=e=>{const b=e.target.closest(".seg");if(b)pick(b.dataset.ref)};
- $("bar").onmouseover=e=>{const b=e.target.closest(".seg");if(!b)return;const l=L[b.dataset.ref],f=r.findings.find(f=>f.ref==l.ref&&COL[f.category]);$("tip").textContent=`${l.ref}  ${M(l.total)}${f?"  "+f.why:"  No issue found."}`};
- $("tip").textContent="Each block is one invoice line. Wider means more money. Select a block to find it in the list.";
- $("lists").innerHTML=GROUPS.map(([k,t,w])=>{const fs=r.findings.filter(f=>k=="other"?OTHER.includes(f.category):f.category==k).sort((a,b)=>b.amount-a.amount);if(!fs.length)return"";
-  return `<div class="grp"><header><h2>${t}</h2><span class="sum">${M(fs.reduce((a,f)=>a+ +f.amount,0))}</span></header><p class="why">${w}</p><table>`+
-  fs.map(f=>`<tr data-ref="${esc(f.ref)}"><td class="job">${esc(f.ref)}</td><td class="site">${esc(f.location)}</td><td>${esc(f.why)}</td><td class="amt">${M(f.amount)}</td></tr>`).join("")+`</table></div>`}).join("")+
-  `<p class="foot">${r.findings.filter(f=>f.category=="verify_suffix").length} lines carry an -R2 suffix (${esc(r.findings.filter(f=>f.category=="verify_suffix").map(f=>f.ref).join(", "))}). They may be re-bills. The email asks Corridor Line to confirm, and does not accuse.</p>`;
+const LBL={not_complete:"Work not done",verify_status:"Records conflict",qty_over_po:"Above the PO",rate_mismatch:"Rate differs from the PO",verify_suffix:"Confirm not re-billed",unknown_job:"Job not in Sitetracker",no_po_line:"No PO line",arithmetic:"Line does not add up",item_mismatch:"Work item differs from the PO"};
+const ASK={not_complete:"Send a corrected invoice, or proof the work was finished.",verify_status:"Send completion evidence, such as closeout photos or a sign-off.",qty_over_po:"Send the approved change order, or bill the PO quantity.",verify_suffix:"Confirm this was not billed on an earlier invoice."};
+const MEAN={"In Progress":"Under way, no end date","Scheduled":"Not started","Unassigned":"No crew assigned","Cancelled":"Job cancelled","On Hold":"Paused"};
+let R=null,S=null,D=null,byJob={},L={},LOG=[];
+const amt=f=>Number(f.amount);
+const F=c=>R.findings.filter(f=>f.category==c);
+const why=f=>f.category=="not_complete"?`Billed in full, Sitetracker says ${f.status}`:f.category=="verify_status"?`In Progress, yet dated complete ${f.done}`:f.category=="qty_over_po"?`Billed ${Q(f.billed_qty)} ${f.uom} vs PO ${Q(f.po_qty)} ${f.uom}`:f.category=="verify_suffix"?"Possible re-bill, confirm":f.why;
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 
- const sm=r.summary;
- $("plan").innerHTML=`<div><b>${M(sm.pay_now)}</b><span><i style="background:var(--ok)"></i>Pay now. No issue found.</span></div><div><b>${M(sm.confirm_first)}</b><span><i style="background:var(--check)"></i>Confirm first. -R2 lines: check they are not re-bills.</span></div><div><b>${M(sm.total_at_risk)}</b><span><i style="background:var(--fiber)"></i>Hold. Not to be paid as billed.</span></div><div class="dl"><button class="b" id="csv">Download dispute list (CSV)</button></div>`;
- $("csv").onclick=downloadCsv;
- refreshLog();
+/* ---------- the verdict, the plan and the agent run ---------- */
+function render(r){
+ R=r;S=r.summary;const tot=+r.checks.stated_total,inp=r.input,m=r.meta;
+ byJob={};r.findings.forEach(f=>(byJob[f.job]=byJob[f.job]||[]).push(f));L=Object.fromEntries(r.lines.map(l=>[l.job,l]));
+ setBrand(m["Invoice No"],r.vendor,m["PO Reference"]);
+ const risk=+S.total_at_risk;
+ $("h1").innerHTML=risk?`<em>${M(risk)}</em> of this ${M(tot)} invoice should not be paid as billed.`:`Nothing to hold on this ${M(tot)} invoice.`;
+ const bits=[+S.dispute&&`${M(S.dispute)} is billed on jobs Sitetracker does not show as done`,+S.verify&&`${M(S.verify)} sits on jobs whose records contradict each other`,+S.overage&&`${M(S.overage)} runs past the purchase order`,+S.rate&&`${M(S.rate)} comes from rates that differ from the PO`].filter(Boolean);
+ $("lede").textContent=risk?`That is ${S.pct_of_invoice}% of the invoice. ${list(bits)}.`:"Every line is completed in Sitetracker, within the purchase order and at the agreed price.";
+ const t=$("tie");t.hidden=false;t.className="tie"+(r.checks.total_matches?"":" bad");
+ t.textContent=r.checks.total_matches?`All ${r.lines.length} lines tie to the stated total`:`The lines add up to ${M(r.checks.sum_of_lines)}, but the invoice states ${M(tot)}`;
+ $("files").textContent=inp.source=="upload"?`Your files: ${Object.values(inp.files||{}).join(", ")||"uploaded"}`:"Sample files from the exercise";
+ $("reset").hidden=inp.source!="upload";$("csv").hidden=false;
+ const P=[["pay_now","var(--ok)","Pay now","No issue found"],["confirm_first","var(--check)","Confirm first","-R2 lines, check for re-bills"],["total_at_risk","var(--fiber)","Hold","Not to be paid as billed"]];
+ $("plan").innerHTML=P.map(([k,c,h,s])=>`<div><b class="num">${M(S[k])}</b><span><i style="background:${c}"></i><strong>${h}</strong><br>${s}</span></div>`).join("")+`<div class="split" aria-hidden="true">${P.map(([k,c])=>`<div style="flex:${Math.max(+S[k],0)};background:${c}"></div>`).join("")}</div>`;
+ playRun();countUp();strip();groups();
+ if(!D)cover();
 }
-async function downloadCsv(){try{const r=await fetch(A+"/api/export.csv",{headers:{"X-Access-Token":T}});if(!r.ok)throw await r.json();const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=`dispute_list_${INVNO}.csv`;a.click();URL.revokeObjectURL(u)}catch(e){state(explain(e),"bad")}}
-function pick(ref){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
- document.querySelectorAll(`[data-ref="${CSS.escape(ref)}"]`).forEach(e=>e.classList.add("hl"));
- const row=document.querySelector(`tr[data-ref="${CSS.escape(ref)}"]`);if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
-async function refreshLog(){try{const l=await api("/api/log");$("log").innerHTML=l.slice(-4).map(x=>`<li>${({drafted:"Draft written",approved:"Approved",sent:"Sent",edited_approval_cleared:"Edited, approval cleared",rejected:"Rejected",blocked:"Blocked"})[x.event]||x.event} (${x.hash})</li>`).join("")}catch(e){}}
-function setDraft(x){D=x;if(x.source){$("src").textContent=x.source.text;$("src").className="src "+x.source.kind}$("subj").value=x.draft.subject;$("body").value=x.draft.body;for(const i of["subj","body","sv"])$(i).disabled=false;$("go").hidden=false;last=""}
-const fail=e=>state(explain(e),"bad");
-$("mk").onclick=async()=>{$("mk").disabled=true;state("Writing the draft. If the AI is busy this can take up to half a minute.");try{setDraft(await api("/api/draft",{}));state(`Draft ready (${D.hash}). Waiting for the approver.`);refreshLog()}catch(e){fail(e)}$("mk").disabled=false};
-$("sv").onclick=async()=>{try{setDraft(await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value}));state(`Changes saved (${D.hash}). Earlier approval no longer applies.`);last="";refreshLog()}catch(e){fail(e)}};
-async function poll(){if(!D)return;try{const x=(await api("/api/drafts")).find(d=>d.draft_id==D.draft_id);let t,c="";
- if(!x){t="The approver rejected this draft. Write a new one.";c="bad";for(const i of["subj","body","sv"])$(i).disabled=true}
- else if(x.status=="sent"){t=`Sent by the approver. Message ${x.message_id}. This is a test stub, so no real email left.`;c="ok";for(const i of["subj","body","sv"])$(i).disabled=true}
- else if(x.status=="approved"){t=`Approved (${x.hash}). Waiting for the approver to send.`;c="ok"}
- else t=`Draft ready (${x.hash}). Waiting for the approver.`;
- if(t!==last){last=t;state(t,c);refreshLog()}}catch(e){}}
+async function playRun(){const u=R.run,tm=R.checks.total_matches;
+ const steps=[["Read 3 files",`${u.lines} invoice lines · ${u.jobs} jobs · ${u.pols} PO lines`,1],
+  ["Matched job refs",`${u.joined} of ${u.lines} joined to both Sitetracker files`+(u.suffix?` · ${u.suffix} carried an -R2 suffix`:""),u.joined==u.lines],
+  [`Ran ${u.checks} checks`,"status, dates, quantity, price, work item, suffix, maths",1],
+  [`Found ${u.issues} issue${u.issues==1?"":"s"}`,`${M(S.total_at_risk)} to hold · ${M(S.confirm_first)} to confirm`,1],
+  [tm?"Tied to the invoice total":"Does not tie to the invoice total",tm?`${M(R.checks.stated_total)} billed = ${M(R.checks.sum_of_lines)} in lines`:`${M(R.checks.sum_of_lines)} in lines vs ${M(R.checks.stated_total)} stated`,tm]];
+ $("runlog").innerHTML=steps.map(([b,s],i)=>`<li><i>${i+1}</i><b>${b}</b><span>${esc(s)}</span></li>`).join("")+`<li class="rf"><span>Agent run · ${u.ms} ms · every figure from code</span><button id="rerun">Run again</button></li>`;
+ $("rerun").onclick=boot;
+ const li=[...$("runlog").querySelectorAll("li:not(.rf)")];
+ for(const [i,l] of li.entries()){await wait(i?170:250);l.classList.add("on");if(steps[i][2])l.querySelector("i").textContent="✓";else{l.classList.add("fail");l.querySelector("i").textContent="!"}}}
+async function countUp(){const em=$("h1").querySelector("em");if(!em)return;const to=+S.total_at_risk;if(calm)return;const t0=performance.now();
+ const f=n=>{const k=Math.min((n-t0)/900,1),e=1-Math.pow(1-k,3);em.textContent=M(Math.round(to*e*100)/100);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---------- the strip: every invoice line, width = dollars ---------- */
+function strip(){const tot=R.lines.reduce((s,l)=>s+Math.abs(+l.total),0)||1;
+ $("lines").innerHTML=R.lines.map((l,i)=>{const fs=byJob[l.job]||[];
+  const main=fs.find(f=>["not_complete","verify_status","unknown_job","no_po_line"].includes(f.category));
+  const part=fs.find(f=>["qty_over_po","rate_mismatch"].includes(f.category)&&amt(f)>0);
+  const odd=fs.find(f=>["arithmetic","item_mismatch"].includes(f.category));
+  let bg=main?COL[main.category]:odd?COL[odd.category]:"var(--clean)";
+  if(!main&&part){const p=Math.max(0,100-100*amt(part)/+l.total);bg=`linear-gradient(90deg,var(--clean) ${p}%,var(--scope) ${p}%)`}
+  return `<button class="seg" role="listitem" data-job="${esc(l.job)}" style="flex-basis:${100*Math.abs(+l.total)/tot}%;background:${bg};animation-delay:${i*12}ms" aria-label="${esc(l.ref)}, ${M(l.total)}${fs.length?", "+esc(fs.map(f=>LBL[f.category]).join(", ")):", no issue"}"></button>`}).join("");
+ const other=R.findings.some(f=>OTHER.includes(f.category));
+ $("legend").innerHTML=`<span><i style="background:var(--fiber)"></i>Not done</span><span><i style="background:var(--check)"></i>${other?"Records conflict or need a manual check":"Records conflict"}</span><span><i style="background:var(--scope)"></i>Over the PO</span><span><i style="background:var(--clean)"></i>No issue</span><span class="readout" id="readout">Each block is one line. Width is dollars. Select one to see the evidence.</span>`;
+ placeCallout()}
+function placeCallout(){const box=$("callout"),big=F("not_complete").sort((a,b)=>amt(b)-amt(a))[0];
+ if(!big){box.innerHTML="";box.style.height="12px";return}box.style.height="";
+ const seg=document.querySelector(`.seg[data-job="${CSS.escape(big.job)}"]`);if(!seg)return;
+ const W=box.clientWidth,x=seg.offsetLeft+seg.offsetWidth/2;
+ box.innerHTML=`<div><b class="num">${M(big.amount)}</b>one job, ${esc(big.ref)}, still ${esc(big.status)}</div>`;
+ const d=box.firstChild,w=d.offsetWidth,c=Math.min(Math.max(x,w/2),W-w/2);d.style.left=c+"px";d.style.setProperty("--off",(x-c)+"px")}
+new ResizeObserver(()=>R&&placeCallout()).observe($("lines"));
+$("lines").onmouseover=e=>{const b=e.target.closest(".seg");if(!b)return;const l=L[b.dataset.job],fs=byJob[l.job]||[];
+ $("readout").textContent=`${l.ref} · ${M(l.total)} · `+(fs.length?fs.map(why).join("; "):"no issue found")};
+$("lines").onclick=e=>{const b=e.target.closest(".seg");if(b)openEv(b.dataset.job,b)};
+
+/* ---------- the findings, as tables ---------- */
+const head=(c,t,n,tot,a)=>`<div class="gh"><i style="background:${c}"></i><h2>${t}</h2><span class="tot num">${tot}</span><p class="ask">${n} · ${a}</p></div>`;
+const TB={not_complete:[["Ref",""],["Sitetracker status",""],["What it means","det"],["Billed","r"]],
+ qty_over_po:[["Ref",""],["Billed","r"],["PO limit","r"],["Excess","r"],["Held","r"]],
+ verify_status:[["Ref",""],["Status",""],["Dated complete",""],["Billed","r"]],
+ rate_mismatch:[["Ref",""],["Billed rate","r"],["PO rate","r"],["Held","r"]],
+ other:[["Ref",""],["What is wrong",""],["Amount","r"]]};
+const cells=(k,f)=>{const l=L[f.job]||{},po=(R.evidence[f.job]||{}).po||{};
+ return k=="not_complete"?[f.status,MEAN[f.status]||"Not complete",M(f.amount)]:k=="qty_over_po"?[`${Q(f.billed_qty)} ${f.uom}`,`${Q(f.po_qty)} ${f.uom}`,`${Q(f.billed_qty-f.po_qty)} ${f.uom}`,M(f.amount)]
+ :k=="verify_status"?[f.status,f.done,M(f.amount)]:k=="rate_mismatch"?[M(l.rate),M(po.price),M(f.amount)]:[f.why,+f.amount?M(f.amount):""]};
+const table=(k,fs)=>`<div class="tw"><table><thead><tr>${TB[k].map(([h,c])=>`<th class="${c}">${h}</th>`).join("")}</tr></thead><tbody>${fs.map(f=>`<tr data-job="${esc(f.job)}" tabindex="0"><td class="ref mono">${esc(f.ref)}</td>${cells(k,f).map((v,i)=>`<td class="${TB[k][i+1][1]}${TB[k][i+1][1]=="r"?" num":""}${i==0&&k!="qty_over_po"&&k!="rate_mismatch"?" strong":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function groups(){
+ const G=[["not_complete","Billed, but the work is not done in Sitetracker","Ask for a corrected invoice, or proof the work was finished."],
+  ["qty_over_po","Billed above the purchase order","Only the extra quantity is counted. Ask for the change order."],
+  ["verify_status","Sitetracker contradicts itself","Status says In Progress but a completion date is set. Check with the field team, then ask for evidence. Not disputed as undone."],
+  ["rate_mismatch","Rate differs from the purchase order","Only the difference per unit is counted. Not written into the email yet."]];
+ let h=G.map(([k,t,a])=>{const fs=F(k).sort((x,y)=>amt(y)-amt(x));if(!fs.length)return"";
+  return `<section class="grp">${head(COL[k],t,fs.length+(fs.length==1?" line":" lines"),M(fs.reduce((s,f)=>s+amt(f),0)),a)}${table(k,fs)}</section>`}).join("");
+ const oth=R.findings.filter(f=>OTHER.includes(f.category));
+ if(oth.length)h+=`<section class="grp">${head("var(--check)","Could not be matched or do not add up",oth.length+(oth.length==1?" line":" lines"),"","Not in the headline or the email yet. Check these by hand before approving.")}${table("other",oth)}</section>`;
+ const sf=F("verify_suffix");
+ if(sf.length){const held=new Set(R.findings.filter(f=>["not_complete","verify_status","qty_over_po","rate_mismatch"].includes(f.category)).map(f=>f.job));const already=sf.filter(f=>held.has(f.job)).map(f=>f.ref);
+  h+=`<section class="grp">${head("var(--check)","Confirm before paying",sf.length+" refs",M(S.confirm_first),"Ask them to confirm these -R2 refs were not billed on an earlier invoice. Asked, not disputed."+(already.length?` The total leaves out ${esc(list(already))}, already held above.`:""))}
+  <div class="tw"><table><thead><tr><th>Ref</th><th class="det">Note</th><th class="r">Line total</th></tr></thead><tbody>${sf.map(f=>`<tr data-job="${esc(f.job)}" tabindex="0"><td class="ref mono">${esc(f.ref)}</td><td class="det">${held.has(f.job)?"Already held above":"Possible re-bill of earlier work"}</td><td class="r num">${M((L[f.job]||{}).total)}</td></tr>`).join("")}</tbody></table></div></section>`}
+ $("groups").innerHTML=h||`<p class="empty-note">No findings. Every line matches Sitetracker.</p>`}
+$("groups").onclick=e=>{const tr=e.target.closest("tr[data-job]");if(tr)openEv(tr.dataset.job,tr)};
+$("groups").onkeydown=e=>{const tr=e.target.closest("tr[data-job]");if(tr&&(e.key=="Enter"||e.key==" ")){e.preventDefault();openEv(tr.dataset.job,tr)}};
+
+/* ---------- evidence drawer: the invoice line, the Sitetracker job and the PO line side by side ---------- */
+let evFrom=null;
+function openEv(job,from){const l=L[job];if(!l)return;const E=R.evidence[job]||{},fs=byJob[job]||[],has=c=>fs.some(f=>f.category==c);evFrom=from||null;
+ document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));document.querySelectorAll(`[data-job="${CSS.escape(job)}"]`).forEach(x=>x.classList.add("hl"));
+ const row=(k,v,c)=>`<dt class="${c?"bad":""}" style="${c?"--c:"+c:""}">${k}</dt><dd class="${c?"bad":""}" style="${c?"--c:"+c:""}">${esc(v===""||v==null?"blank":v)}</dd>`;
+ const j=E.job,p=E.po,stc=has("not_complete")?"var(--fiber)":has("verify_status")?"var(--check)":"";
+ $("ev").innerHTML=`<div class="evh"><div><p class="who" style="margin:0">Invoice line · ${esc(l.location)}</p><h2 id="evt" class="mono">${esc(l.ref)}</h2></div><button class="x" id="evx" aria-label="Close">×</button></div>
+ <ul class="verdict">${fs.length?fs.map(f=>`<li><i style="background:${COL[f.category]}"></i><span><b>${LBL[f.category]}</b> · ${esc(why(f))}</span><span class="num">${f.category=="verify_suffix"||!+f.amount?"":M(f.amount)}</span></li>`).join(""):`<li><i style="background:var(--ok)"></i><span><b>No issue found.</b> Completed in Sitetracker, within the PO, at the agreed price.</span><span></span></li>`}</ul>
+ <div class="src3">
+  <section class="card"><h3>Invoice line · from the vendor</h3><dl>${row("Ref as billed",l.ref,has("verify_suffix")?"var(--check)":"")}${row("Work item",l.item,has("item_mismatch")?"var(--check)":"")}${row("Description",l.desc)}${row("Quantity",`${Q(l.qty)} ${l.uom}`,has("qty_over_po")?"var(--scope)":"")}${row("Rate",M(l.rate),has("rate_mismatch")?"var(--scope)":"")}${row("Line total",M(l.total),has("arithmetic")?"var(--check)":"")}</dl></section>
+  <section class="card"><h3>Job · Sitetracker</h3>${j?`<dl>${row("Job number",j.number)}${row("Status",j.status,stc)}${row("Scheduled start",j.start)}${row("Actual end",j.end,has("verify_status")?"var(--check)":"")}${row("Completion date",j.done,has("verify_status")?"var(--check)":"")}</dl>`:`<p>No job ${esc(job)} in the Sitetracker jobs export.</p>`}</section>
+  <section class="card"><h3>Purchase order line · Sitetracker</h3>${p?`<dl>${row("PO line",[p.line,p.po].filter(Boolean).join(" · "))}${row("Work item",p.item,has("item_mismatch")?"var(--check)":"")}${row("Quantity limit",`${Q(p.qty)} ${l.uom}`,has("qty_over_po")?"var(--scope)":"")}${row("Unit price",M(p.price),has("rate_mismatch")?"var(--scope)":"")}${p.amount!=null?row("Amount",M(p.amount)):""}</dl>`:`<p>No PO line for ${esc(job)} in the PO lines export.</p>`}</section>
+ </div>
+ ${fs.length?`<div class="concl"><b>${fs.some(f=>ASK[f.category])?"What the email asks":"Next step"}</b>${esc(fs.map(f=>ASK[f.category]||"Not in the email yet. Check this line by hand before approving.").filter((x,i,a)=>a.indexOf(x)==i).join(" "))}</div>`:""}`;
+ $("ev").hidden=false;$("scrim").hidden=false;requestAnimationFrame(()=>{$("ev").classList.add("on");$("scrim").classList.add("on")});$("evx").onclick=closeEv;$("evx").focus()}
+function closeEv(){$("ev").classList.remove("on");$("scrim").classList.remove("on");setTimeout(()=>{$("ev").hidden=true;$("scrim").hidden=true},calm?0:250);if(evFrom&&evFrom.focus)evFrom.focus()}
+$("scrim").onclick=closeEv;addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("ev").hidden)closeEv()});
+
+/* ---------- the email panel. This page writes and edits drafts only: it has no approve or send button. ---------- */
+const checksHtml=(c,hide)=>`<ul class="checks" id="ck">${(c||[]).map(x=>`<li class="${x.ok?"":"no"}${hide?" wait":""}">${esc(x.label)}</li>`).join("")}</ul>`;
+function cover(note,cls){$("pst").hidden=true;
+ if(!R.input.can_draft){$("pb").innerHTML=`<p class="state bad">This invoice is from ${esc(R.input.vendor||"another vendor")}. The email is locked to Corridor Line, so drafting is off until a vendor list is added.</p>`;return}
+ const n=c=>F(c).length,rows=[["not_complete","var(--fiber)","Work not done","lines"],["qty_over_po","var(--scope)","Above the PO","lines"],["verify_status","var(--check)","Records conflict","lines"],["verify_suffix","var(--check)","Confirm not re-billed","refs"]].filter(([c])=>n(c));
+ $("pb").innerHTML=`<p class="to">To <b>ap@corridorline.example</b>. Locked recipient.</p>`+(rows.length?`<p style="margin:0">The email will cover:</p><ul class="cover">${rows.map(([c,col,t,u])=>`<li><i style="background:${col}"></i>${t}<span class="num">${n(c)} ${u}</span></li>`).join("")}</ul>`:`<p>Nothing on this invoice needs an email.</p>`)+
+  `<button class="btn main" id="mk" ${rows.length?"":"disabled"}>Write draft</button><p class="who">Writing never sends. An approver signs off on the Approval page.</p><p class="state ${cls||""}" id="pstate">${esc(note||"")}</p>`;
+ $("mk").onclick=write}
+async function write(){$("mk").disabled=true;
+ $("pb").innerHTML=`<p class="to">To <b>ap@corridorline.example</b> · writing from ${R.run.issues} findings</p><pre class="typing" id="ty"></pre><ul class="checks" id="ck"></ul>`;
+ let x;try{x=await api("/api/draft",{})}catch(e){cover(explain(e),"bad");return}
+ const parts=x.draft.body.split("\n\n");
+ for(let i=1;i<=parts.length;i++){$("ty").textContent=parts.slice(0,i).join("\n\n");$("ty").scrollTop=1e6;await wait(140)}
+ $("ck").outerHTML=checksHtml(x.checks,true);
+ for(const li of $("ck").children){await wait(200);li.classList.remove("wait")}
+ await wait(250);
+ D={draft_id:x.draft_id,hash:x.hash,status:"pending",to:x.draft.to,subject:x.draft.subject,body:x.draft.body,source:x.source,checks:x.checks};
+ paintDraft();toast("Draft written. It is waiting for the approver.");navRefresh();refreshLog()}
+function paintDraft(){
+ $("pb").innerHTML=`<p class="to">To <b>${esc(D.to)}</b> · fingerprint <span class="fp mono" id="fph">${esc(D.hash)}</span></p>
+  ${D.source?`<p class="srcnote ${esc(D.source.kind)}">${esc(D.source.text)}</p>`:""}
+  <input class="subj" id="subj" aria-label="Subject" value="${esc(D.subject)}"><textarea class="body" id="body" aria-label="Email body">${esc(D.body)}</textarea>
+  ${checksHtml(D.checks)}
+  <div class="row"><button class="btn" id="sv" disabled>Save changes</button><a class="btn main" href="approve.html">Open approval</a><button class="link" id="again" hidden>Write a new draft</button></div>
+  <div id="void"></div><p class="state" id="pstate"></p>`;
+ const chg=()=>$("sv").disabled=D.status=="sent"||($("subj").value==D.subject&&$("body").value==D.body);$("subj").oninput=chg;$("body").oninput=chg;$("sv").onclick=save;$("again").onclick=()=>{D=null;cover()};
+ paintStatus()}
+function paintStatus(){if(!D)return;const st=D.status;
+ $("pst").hidden=false;$("pst").className="badge "+st;$("pst").textContent=st=="pending"?"Waiting for approval":st=="approved"?"Approved":"Sent";
+ for(const i of["subj","body"])$(i).disabled=st=="sent";if(st=="sent")$("sv").disabled=true;$("again").hidden=st!="sent";
+ const v=voidOf(D,LOG);$("void").innerHTML=v?voidHtml(v):"";
+ const s=$("pstate");s.className="state"+(st=="pending"?"":" ok");
+ s.textContent=st=="pending"?"With the approver. Any edit you save needs a fresh approval.":st=="approved"?"Approved. Waiting for the approver to send it. Saving an edit now voids the approval.":`Sent by the approver. Message ${D.message_id||""}. This is a test stub, so no real email left.`}
+async function save(){const was=D.status=="approved";
+ try{const x=await api("/api/edit",{draft_id:D.draft_id,subject:$("subj").value,body:$("body").value});
+  Object.assign(D,{subject:x.draft.subject,body:x.draft.body,hash:x.hash,checks:x.checks,status:"pending"});
+  $("fph").textContent=D.hash;$("ck").outerHTML=checksHtml(D.checks);$("sv").disabled=true;
+  toast(was?"Approval void: the text changed after it was approved":"Changes saved. The approver sees the new text.");
+  await refreshLog();paintStatus();navRefresh()}
+ catch(e){$("pstate").className="state bad";$("pstate").textContent=explain(e)}}
+async function refreshLog(){try{LOG=await api("/api/log");$("log1").innerHTML=logHtml(LOG,6)}catch(e){}}
+async function poll(){await refreshLog();if(!D)return;
+ try{const x=(await api("/api/drafts")).find(d=>d.draft_id==D.draft_id);
+  if(!x){D=null;cover("The approver rejected the last draft, or a new analysis replaced it. Nothing was sent.","bad");toast("The draft was rejected. Nothing was sent.");return}
+  if(x.status!=D.status){const was=D.status;D.status=x.status;D.message_id=x.message_id;D.hash=x.hash;
+   if(x.status=="approved")toast("The approver approved this draft.");else if(x.status=="sent")toast(`Sent by the approver. Message ${x.message_id}.`);else if(was=="approved")toast("Approval void: the text changed.")}
+  paintStatus()}catch(e){}}
 setInterval(poll,2000);
-const SLOTS={invoice:"Invoice",jobs:"Jobs export",pols:"PO lines export"};
+
+/* ---------- check a different invoice ---------- */
+let IN={};const SLOTS={invoice:"Invoice",jobs:"Jobs export",pols:"PO lines export"};
 const sniff=t=>/sitetracker__Job_Status__c/.test(t)?"jobs":/sitetracker__Quantity__c/.test(t)?"pols":/^Job Ref/m.test(t)?"invoice":null;
-function slots(){$("slots").innerHTML=Object.entries(SLOTS).map(([k,t])=>`<li class="${IN[k]?"ok":""}"><b>${t}</b><span>${IN[k]?esc(IN[k].name)+" ✓":"not chosen yet"}</span></li>`).join("");$("inrun").disabled=!(IN.invoice&&IN.jobs&&IN.pols)}
+const slots=()=>{$("slots").innerHTML=Object.entries(SLOTS).map(([k,n])=>`<span class="slot ${IN[k]?"ok":""}">${n}: ${IN[k]?esc(IN[k].name)+" ✓":"not chosen yet"}</span>`).join("");$("run").disabled=!(IN.invoice&&IN.jobs&&IN.pols)};
+const inErr=t=>{$("instate").hidden=!t;$("instate").textContent=t||""};
 async function take(files){const bad=[];for(const f of files){const t=await f.text(),k=sniff(t);if(k)IN[k]={name:f.name,text:t};else bad.push(f.name)}slots();
- $("instate").textContent=bad.length?`Could not tell what ${bad.join(", ")} is. Choose an invoice, a Sitetracker jobs export and a PO lines export (CSV).`:"";$("instate").className="state"+(bad.length?" bad":"")}
-function resetDraft(){D=null;last="";$("subj").value=$("body").value="";for(const i of["subj","body","sv"])$(i).disabled=true;$("go").hidden=true;$("src").textContent=""}
-const closeIntake=()=>{$("indrop").hidden=true;$("inopen").hidden=false;IN={};$("infiles").value="";$("instate").textContent=""};
-$("inopen").onclick=()=>{$("indrop").hidden=false;$("inopen").hidden=true;slots()};
-$("incancel").onclick=closeIntake;
-$("infiles").onchange=e=>take(e.target.files);
-const dz=$("dz");["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("over")}));
+ inErr(bad.length?`Could not tell what ${bad.join(", ")} is. Choose an invoice, a Sitetracker jobs export and a PO lines export (CSV).`:"")}
+const closeDrop=()=>{$("drop").hidden=true;$("up").hidden=false;IN={};$("fi").value="";inErr("")};
+$("up").onclick=()=>{$("drop").hidden=false;$("up").hidden=true;slots()};$("cx").onclick=closeDrop;
+$("fi").onchange=e=>take(e.target.files);
+const dz=$("drop");["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("over")}));
 ["dragleave","drop"].forEach(n=>dz.addEventListener(n,()=>dz.classList.remove("over")));dz.addEventListener("drop",e=>{e.preventDefault();take(e.dataTransfer.files)});
-$("inrun").onclick=async()=>{$("inrun").disabled=true;$("instate").className="state";$("instate").textContent="Reading the files…";
- try{const r=await api("/api/analyse",{invoice:IN.invoice.text,jobs:IN.jobs.text,pols:IN.pols.text,names:{invoice:IN.invoice.name,jobs:IN.jobs.name,pols:IN.pols.name}});closeIntake();resetDraft();render(r)}
- catch(e){$("instate").textContent=explain(e);$("instate").className="state bad";$("inrun").disabled=false}};
-$("inreset").onclick=async()=>{try{const r=await api("/api/analyse/reset",{});resetDraft();render(r)}catch(e){state(explain(e),"bad")}};
+$("run").onclick=async()=>{$("run").disabled=true;inErr("");
+ try{const r=await api("/api/analyse",{invoice:IN.invoice.text,jobs:IN.jobs.text,pols:IN.pols.text,names:{invoice:IN.invoice.name,jobs:IN.jobs.name,pols:IN.pols.name}});
+  closeDrop();D=null;render(r);toast("New invoice analysed. Any unsent draft for the old one was withdrawn.");navRefresh();refreshLog()}
+ catch(e){inErr(explain(e));$("run").disabled=false}};
+$("reset").onclick=async()=>{try{const r=await api("/api/analyse/reset",{});D=null;render(r);toast("Back to the sample files.");navRefresh();refreshLog()}catch(e){toast(explain(e))}};
+$("csv").onclick=async()=>{try{const r=await fetch(window.API_BASE+"/api/export.csv",{headers:{"X-Access-Token":window.ACCESS_TOKEN||""}});if(!r.ok)throw await r.json();
+ const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=`dispute_list_${R.meta["Invoice No"]||"invoice"}.csv`;a.click();URL.revokeObjectURL(u)}catch(e){toast(explain(e))}};
+
+/* ---------- start: the analysis, plus any draft already waiting (so a reload keeps it) ---------- */
+async function boot(){
+ const [r,l]=await Promise.all([api("/api/analysis"),api("/api/drafts")]);await refreshLog();
+ const x=l.length?l[l.length-1]:null;
+ D=x?{draft_id:x.draft_id,hash:x.hash,status:x.status,to:x.to,subject:x.subject,body:x.body,source:x.source,checks:x.checks,message_id:x.message_id}:null;
+ render(r);if(D)paintDraft()}
 boot().catch(e=>{$("h1").textContent="Cannot load the analysis";$("lede").textContent=explain(e)});
-</script><script src="nav.js"></script></body></html>
+</script></body></html>

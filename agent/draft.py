@@ -36,6 +36,16 @@ def check_draft(d, r):
     if "corrected invoice" not in d["body"].lower(): bad.append("no closing request telling the vendor what to send")
     return bad
 
+def checklist(d, r):
+    """The checks shown next to a draft on both pages, as (label, passed). Same rules check_draft and validate apply to an AI draft."""
+    text = d["body"] + " " + d["subject"]
+    refs = sorted({f["ref"] for f in r["findings"] if f["category"] in ("not_complete", "verify_status", "qty_over_po", "verify_suffix")})
+    return [dict(label="Every dollar figure computed by code", ok=not validate(d["body"], r)),
+            dict(label=f"All {len(refs)} flagged refs included", ok=all(x in text for x in refs)),
+            dict(label="No accusing language", ok=not any(w in text.lower() for w in BANNED)),
+            dict(label="Plain words, no internal labels", ok=not any(w in text.lower() for w in LABELS)),
+            dict(label="Ends with a clear request", ok="corrected invoice" in d["body"].lower())]
+
 def facts(r):
     out = []
     for f in r["findings"]:

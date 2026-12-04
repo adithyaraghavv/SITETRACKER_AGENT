@@ -4,7 +4,7 @@ import json, os, re
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from agent.recon import reconcile, reconcile_text, InputError
-from agent.draft import make_draft_meta, can_draft
+from agent.draft import make_draft_meta, can_draft, checklist
 from agent.gate import Gate, Blocked, digest
 
 SRC = {}   # draft id -> how it was written (template / ai / fallback)
@@ -21,7 +21,7 @@ def _recon(): return STATE["r"] or reconcile()
 
 def _view(r):
     v = dict(r); items = v.pop("items")
-    v["lines"] = [dict(ref=i["raw_ref"], job=i["job"], total=i["total"]) for i in items]
+    v["lines"] = [dict(ref=i["raw_ref"], job=i["job"], total=i["total"], item=i["item"], desc=i["desc"], uom=i["uom"], qty=i["qty"], rate=i["rate"], location=i["location"]) for i in items]
     v["input"] = dict(source="upload" if STATE["r"] else "sample", files=STATE["files"], vendor=r.get("vendor", ""), can_draft=can_draft(r))
     return v
 
@@ -58,7 +58,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/api/export.csv":
             return self._csv()
         if self.path == "/api/drafts":
-            return self._out(200, [dict(x, source=SRC.get(x["draft_id"]), invoice=INV.get(x["draft_id"])) for x in GATE.list()])
+            r = _recon()
+            return self._out(200, [dict(x, source=SRC.get(x["draft_id"]), invoice=INV.get(x["draft_id"]), checks=checklist(x, r)) for x in GATE.list()])
         if self.path == "/api/log":
             p = GATE.log
             return self._out(200, [json.loads(l) for l in open(p)][-20:] if p.exists() else [])
@@ -103,11 +104,11 @@ class H(BaseHTTPRequestHandler):
                 if not can_draft(r):
                     return self._out(400, {"error": f"The email is locked to Corridor Line, but this invoice is from {r.get('vendor') or 'another vendor'}. A vendor list is needed before drafting for other vendors."})
                 d, meta = make_draft_meta(r); s = GATE.submit(**d); SRC[s["draft_id"]] = meta; INV[s["draft_id"]] = r["meta"].get("Invoice No")
-                return self._out(200, dict(draft=d, source=meta, **s))
+                return self._out(200, dict(draft=d, source=meta, checks=checklist(d, r), **s))
             did = b.get("draft_id", "")
             if self.path == "/api/edit":
                 GATE.edit(did, subject=b["subject"], body=b["body"]); d = GATE.get(did)
-                return self._out(200, dict(draft=d, draft_id=did, hash=digest(**d)[:12], status="pending_human_approval"))
+                return self._out(200, dict(draft=d, draft_id=did, hash=digest(**d)[:12], status="pending_human_approval", checks=checklist(d, _recon())))
             if self.path == "/api/approve":   # client sends the hash of the text the person saw
                 GATE.approve(did, approver=b.get("approver", "human"), typed=f"APPROVE {b['hash']}", stdin=WebHuman())
                 return self._out(200, {"status": "approved"})

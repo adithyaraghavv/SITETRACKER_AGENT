@@ -47,7 +47,7 @@ No database, no cloud account, no API key needed.
 
        npm test
 
-   You should see `30 passed`.
+   You should see `31 passed`.
 
 ## 3. Turn on AI drafting (optional)
 
@@ -99,26 +99,27 @@ From top to bottom:
 
 | Part | What it shows |
 |---|---|
-| Headline | How much of the invoice should not be paid as billed. |
-| Summary line | Invoice number, PO, who it is billed to, and whether the lines add up to the stated total. |
-| File box | Which files are being checked, and the **Check a different invoice** button (section 7). |
-| Plan strip | Pay now, confirm first, hold. These three add up to the invoice total. |
-| Download dispute list (CSV) | One row per problem line: action, issue, amount, what to ask for, our record. Opens in Excel. |
-| The bar | Every invoice line as a block. Wider means more money. Orange: not done. Yellow: needs a check. Blue: over the PO. Grey: no issue. Hover to see the line; click to jump to it in the list. |
-| Lists | Problem lines grouped by reason, biggest first, with what to ask for. |
-| Email panel | **Write draft**, then edit the subject and body and click **Save changes**. Shows the approval status, updated every 2 seconds. |
-| Trail | The last few events from the log. |
+| Top bar | The invoice, four progress steps (Analysed, Draft written, Approved, Sent) and the two pages. The Approval tab shows how many drafts are waiting. |
+| Headline | How much of the invoice should not be paid as billed, and why, in one sentence. |
+| Source line | Whether the lines add up to the stated total, which files are being checked, **Check a different invoice** (section 7) and **Download dispute list (CSV)** (one row per problem line, opens in Excel). |
+| Agent run | The five steps the agent ran, with real counts: files read, refs matched, checks run (320 on this invoice), issues found, and the tie to the invoice total. **Run again** re-runs the analysis. |
+| Plan | Pay now, confirm first, hold. These three add up to the invoice total. |
+| The strip | Every invoice line as a block. Wider means more money. Orange: not done. Yellow: records conflict. Blue: over the PO. Grey: no issue. Hover to read the line. |
+| Evidence | Click any block or any table row. A panel opens with the invoice line, the Sitetracker job and the PO line side by side, the field that disagrees highlighted, and what the email asks for. Esc closes it. |
+| Tables | Problem lines grouped by reason, biggest first, with what to ask for. |
+| Email panel | **Write draft**. The draft appears section by section, then the checks it passed (every dollar figure from code, every flagged ref included, no accusing words, no internal labels, a clear request). Edit the subject and body and click **Save changes**. The status updates every 2 seconds. |
+| Activity | The last few events from the log, with time and fingerprint. |
 
-Editing a draft after it was approved clears the approval. The approver must approve again.
+Editing a draft after it was approved clears the approval. Both pages then show an orange **Approval void** box, and the approver must approve the new text.
 
 ## 6. The Approval page
 
 For the person who decides (the VP). Use a separate tab, ideally a separate person.
 
-1. The page shows the latest draft: invoice, recipient, subject, status, how it was written, and the full email.
+1. The page shows the latest draft: recipient, subject, invoice, how it was written, its fingerprint, and the full email. Next to it: the amount held, the checks the draft passed, and the activity log.
 2. Read it. Tick **I have read this email**. **Approve** only works after that.
-3. Click **Approve**. The approval covers this exact text.
-4. Click **Send email**. The page shows the message id (`msg_8841`: it is the exercise's stub, no real email leaves).
+3. Click **Approve**. A green stamp shows the time and the fingerprint it covers. The approval covers this exact text.
+4. Click **Send email**. A receipt shows the message id, the time sent and the time approved (`msg_8841`: it is the exercise's stub, no real email leaves).
 5. Or click **Reject**. Nothing is sent and the draft is removed.
 
 The top bar shows how many drafts are waiting.
@@ -129,7 +130,7 @@ On the Analysis page:
 
 1. Click **Check a different invoice**.
 2. Drop the three CSV files on the box, or click **choose files**. Any order: the page works out which is the invoice, the jobs export and the PO export, and ticks each one.
-3. Click **Analyse these files**. The whole page updates: headline, plan, bar, lists, CSV and invoice number.
+3. Click **Analyse these files**. The whole page updates: headline, agent run, plan, strip, tables, CSV and invoice number.
 4. **Back to the sample files** returns to the files in `data/`.
 
 What happens to your files: they are read for this analysis and not saved. The files in `data/` are not changed.
