@@ -23,6 +23,7 @@ $56,178.00 (32.5%) of the $172,929.50 invoice should not be paid as billed.
   - The model left "[Your Name]" in the sign-off. A draft with a placeholder is now rejected and falls back to the template.
   - Drafts had the right numbers but read like an internal report: our category names ("Verify suffix"), no opening context, and no closing request. The prompt now fixes the layout (four plain headings, one ask per section, "the other lines are not held up", a closing request), the template uses the same layout, and code rejects AI drafts that use internal labels or leave out the closing request.
 - The page always shows how a draft was written (template, AI with figures checked, or fell back and why). A fallback is never silent.
+- The first pages showed the result but not the reasoning, so a person had to trust the headline. I rebuilt them to show the work: a run log with the real counts (40 of 40 lines matched, 320 checks, 19 issues, total tied), an evidence panel per line (the invoice line, the Sitetracker job and the PO line side by side, with the field that disagrees highlighted), and the checks each draft passed. The approval page now shows what the approval covers (a stamp with the fingerprint), says "approval void" on both pages when the text changes after approval, and gives a receipt when it is sent. The gate itself did not change: these screens only read from it.
 
 ## What I stubbed and why
 - send_email: the provided stub, always "sent" (msg_8841).
